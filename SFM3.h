@@ -1,26 +1,21 @@
 #pragma once
 
 #include <QtWidgets/QMainWindow>
-
 #include <sfm/app/SfmApp.h>
-
 
 QT_BEGIN_NAMESPACE
 namespace Ui { class SFM3Class; };
 QT_END_NAMESPACE
-
 
 class SFM3 : public QMainWindow
 {
     Q_OBJECT
 
 public:
-    explicit SFM3(QWidget* parent = nullptr);
+    explicit SFM3(sfm::app::SfMApp& app, QWidget* parent = nullptr);
 
 private:
-
-    sfm::app::SfMApplication m_application;
-
+    sfm::app::SfMApp& m_application; // store reference since ctor takes a reference
     QTabWidget* m_tabs{};
 };
 

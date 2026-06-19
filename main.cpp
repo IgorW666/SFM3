@@ -22,7 +22,8 @@ int main(int argc, char *argv[])
 
     { // odpal okno
         QApplication app(argc, argv);
-        SFM3 window;
+        sfm::app::SfMApp sfmApp;
+        SFM3 window(sfmApp);
         window.show();
         return app.exec();
     }    
