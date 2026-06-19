@@ -148,6 +148,7 @@
     <ClCompile Include="sfm\src\sfm\pipeline\FeatureExtractionNode.cpp" />
     <ClCompile Include="sfm\src\sfm\pipeline\FeatureExtractor.cpp" />
     <ClCompile Include="sfm\src\sfm\pipeline\LoadImagesNode.cpp" />
+    <ClCompile Include="sfm\src\sfm\pipeline\PipelineContext.cpp" />
     <ClCompile Include="sfm\src\sfm\pipeline\SiftFeatureExtractor.cpp" />
     <ClCompile Include="stdafx.cpp">
       <PrecompiledHeader Condition="'$(Configuration)|$(Platform)' == 'Debug|x64'">Create</PrecompiledHeader>

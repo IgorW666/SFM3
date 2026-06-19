@@ -109,6 +109,9 @@
     <ClCompile Include="sfm\src\sfm\app\SfmApp.cpp">
       <Filter>Source Files\app</Filter>
     </ClCompile>
+    <ClCompile Include="sfm\src\sfm\pipeline\PipelineContext.cpp">
+      <Filter>Source Files\pipeline</Filter>
+    </ClCompile>
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="sfm\include\sfm\data\Camera.h">
