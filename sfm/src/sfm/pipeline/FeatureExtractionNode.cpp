@@ -1,14 +1,18 @@
 #include "stdafx.h"
-#include "../../../../sfm/include/sfm/pipeline/FeatureExtractionNode.h"
-#include "../../../../sfm/include/sfm/pipeline/PipelineContext.h"
-#include "../../../../sfm/include/sfm/project/Project.h"
-#include "../../../../sfm/include/sfm/pipeline/FeatureExtractor.h"
+
+//#include "../../../../sfm/include/sfm/pipeline/FeatureExtractionNode.h"
+//#include "../../../../sfm/include/sfm/pipeline/PipelineContext.h"
+//#include "../../../../sfm/include/sfm/project/Project.h"
+//#include "../../../../sfm/include/sfm/pipeline/FeatureExtractor.h"
+
+#include <sfm/pipeline/FeatureExtractionNode.h>
+#include <sfm/pipeline/PipelineContext.h>
+#include <sfm/project/Project.h>
+#include <sfm/algorithm/FeatureExtractor.h>
 
 namespace sfm::pipeline
 {
-    FeatureExtractionNode::FeatureExtractionNode(
-        algorithms::FeatureExtractor& extractor)
-        :
+    FeatureExtractionNode::FeatureExtractionNode(algorithm::FeatureExtractor& extractor) :
         extractor_(extractor)
     {
     }

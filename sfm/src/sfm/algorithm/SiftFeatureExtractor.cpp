@@ -1,11 +1,12 @@
 #pragma once
 #include "stdafx.h"
-#include "../../../../sfm/include/sfm/pipeline/SiftFeatureExtractor.h"
+//#include "../../../../sfm/include/sfm/pipeline/SiftFeatureExtractor.h"
+#include <sfm/algorithm/SiftFeatureExtractor.h>
 
 #include <opencv2/features2d.hpp>
 #include <opencv2/imgcodecs.hpp>
 
-namespace sfm::algorithms
+namespace sfm::algorithm
 {
     data::FeatureSet
         SiftFeatureExtractor::Extract(

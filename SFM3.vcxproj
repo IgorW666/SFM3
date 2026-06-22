@@ -125,6 +125,8 @@
     <QtMoc Include="sfm\gui\FeatureMatchingTab.h" />
     <QtMoc Include="sfm\gui\FeaturesTab.h" />
     <QtMoc Include="sfm\gui\ImageMatchingTab.h" />
+    <ClInclude Include="sfm\include\sfm\algorithm\FeatureExtractor.h" />
+    <ClInclude Include="sfm\include\sfm\algorithm\SiftFeatureExtractor.h" />
     <ClInclude Include="sfm\include\sfm\app\SfmApp.h" />
     <ClInclude Include="sfm\include\sfm\data\Camera.h" />
     <ClInclude Include="sfm\include\sfm\data\FeatureSet.h" />
@@ -133,23 +135,21 @@
     <ClInclude Include="sfm\include\sfm\data\Types.h" />
     <ClInclude Include="sfm\include\sfm\data\View.h" />
     <ClInclude Include="sfm\include\sfm\pipeline\FeatureExtractionNode.h" />
-    <ClInclude Include="sfm\include\sfm\pipeline\FeatureExtractor.h" />
     <ClInclude Include="sfm\include\sfm\pipeline\LoadImagesNode.h" />
     <ClInclude Include="sfm\include\sfm\pipeline\PipelineContext.h" />
     <ClInclude Include="sfm\include\sfm\pipeline\PipelineNode.h" />
-    <ClInclude Include="sfm\include\sfm\pipeline\SiftFeatureExtractor.h" />
     <ClInclude Include="sfm\include\sfm\project\Project.h" />
     <ClInclude Include="stdafx.h" />
     <ClCompile Include="sfm\gui\FeatureMatchingTab.cpp" />
     <ClCompile Include="sfm\gui\FeaturesTab.cpp" />
     <ClCompile Include="sfm\gui\ImageMatchingTab.cpp" />
     <ClCompile Include="sfm\gui\ImagesTab.cpp" />
+    <ClCompile Include="sfm\src\sfm\algorithm\FeatureExtractor.cpp" />
+    <ClCompile Include="sfm\src\sfm\algorithm\SiftFeatureExtractor.cpp" />
     <ClCompile Include="sfm\src\sfm\app\SfmApp.cpp" />
     <ClCompile Include="sfm\src\sfm\pipeline\FeatureExtractionNode.cpp" />
-    <ClCompile Include="sfm\src\sfm\pipeline\FeatureExtractor.cpp" />
     <ClCompile Include="sfm\src\sfm\pipeline\LoadImagesNode.cpp" />
     <ClCompile Include="sfm\src\sfm\pipeline\PipelineContext.cpp" />
-    <ClCompile Include="sfm\src\sfm\pipeline\SiftFeatureExtractor.cpp" />
     <ClCompile Include="stdafx.cpp">
       <PrecompiledHeader Condition="'$(Configuration)|$(Platform)' == 'Debug|x64'">Create</PrecompiledHeader>
       <PrecompiledHeader Condition="'$(Configuration)|$(Platform)' == 'Release|x64'">Create</PrecompiledHeader>

@@ -2,7 +2,7 @@
 
 #include <sfm/data/FeatureSet.h>
 
-namespace sfm::algorithms
+namespace sfm::algorithm
 {
     class FeatureExtractor
     {

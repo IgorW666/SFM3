@@ -2,7 +2,7 @@
 
 #include "PipelineNode.h"
 
-namespace sfm::algorithms
+namespace sfm::algorithm
 {
     class FeatureExtractor;
 }
@@ -14,14 +14,12 @@ namespace sfm::pipeline
     {
     public:
 
-        explicit FeatureExtractionNode(
-            algorithms::FeatureExtractor& extractor);
+        explicit FeatureExtractionNode(algorithm::FeatureExtractor& extractor);
 
-        void Execute(
-            PipelineContext& context) override;
+        void Execute(PipelineContext& context) override;
 
     private:
 
-        algorithms::FeatureExtractor& extractor_;
+        algorithm::FeatureExtractor& extractor_;
     };
 }

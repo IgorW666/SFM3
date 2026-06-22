@@ -2,10 +2,15 @@
 #include "SFM3.h"
 #include <QtWidgets/QApplication>
 
-#include "sfm/include/sfm/pipeline/PipelineContext.h"
-#include "sfm/include/sfm/pipeline/LoadImagesNode.h"
-#include "sfm/include/sfm/pipeline/FeatureExtractionNode.h"
-#include "sfm/include/sfm/pipeline/SiftFeatureExtractor.h"
+//#include "sfm/include/sfm/pipeline/PipelineContext.h"
+//#include "sfm/include/sfm/pipeline/LoadImagesNode.h"
+//#include "sfm/include/sfm/pipeline/FeatureExtractionNode.h"
+//#include "sfm/include/sfm/pipeline/SiftFeatureExtractor.h"
+
+#include <sfm/pipeline/PipelineContext.h>
+#include <sfm/pipeline/LoadImagesNode.h>
+#include <sfm/pipeline/FeatureExtractionNode.h>
+#include <sfm/algorithm/SiftFeatureExtractor.h>
 
 // Informacje techniczne w AppMap.txt
 

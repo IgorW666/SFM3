@@ -51,6 +51,12 @@
     <Filter Include="Source Files\app">
       <UniqueIdentifier>{bbda2ab2-0d1f-4340-bbe8-729f66230a4d}</UniqueIdentifier>
     </Filter>
+    <Filter Include="Header Files\algorithm">
+      <UniqueIdentifier>{2c67ec85-a10a-4a2d-adab-30244f01fe4e}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Source Files\algorithm">
+      <UniqueIdentifier>{6eb4f2b2-e93f-452f-8f39-5e17549f9162}</UniqueIdentifier>
+    </Filter>
   </ItemGroup>
   <ItemGroup>
     <QtRcc Include="SFM3.qrc">
@@ -85,12 +91,6 @@
     <ClCompile Include="sfm\src\sfm\pipeline\LoadImagesNode.cpp">
       <Filter>Source Files\pipeline</Filter>
     </ClCompile>
-    <ClCompile Include="sfm\src\sfm\pipeline\FeatureExtractor.cpp">
-      <Filter>Source Files\pipeline</Filter>
-    </ClCompile>
-    <ClCompile Include="sfm\src\sfm\pipeline\SiftFeatureExtractor.cpp">
-      <Filter>Source Files\pipeline</Filter>
-    </ClCompile>
     <ClCompile Include="sfm\src\sfm\pipeline\FeatureExtractionNode.cpp">
       <Filter>Source Files\pipeline</Filter>
     </ClCompile>
@@ -111,6 +111,12 @@
     </ClCompile>
     <ClCompile Include="sfm\src\sfm\pipeline\PipelineContext.cpp">
       <Filter>Source Files\pipeline</Filter>
+    </ClCompile>
+    <ClCompile Include="sfm\src\sfm\algorithm\FeatureExtractor.cpp">
+      <Filter>Source Files\algorithm</Filter>
+    </ClCompile>
+    <ClCompile Include="sfm\src\sfm\algorithm\SiftFeatureExtractor.cpp">
+      <Filter>Source Files\algorithm</Filter>
     </ClCompile>
   </ItemGroup>
   <ItemGroup>
@@ -144,17 +150,17 @@
     <ClInclude Include="sfm\include\sfm\pipeline\LoadImagesNode.h">
       <Filter>Header Files\pipeline</Filter>
     </ClInclude>
-    <ClInclude Include="sfm\include\sfm\pipeline\FeatureExtractor.h">
-      <Filter>Header Files\pipeline</Filter>
-    </ClInclude>
-    <ClInclude Include="sfm\include\sfm\pipeline\SiftFeatureExtractor.h">
-      <Filter>Header Files\pipeline</Filter>
-    </ClInclude>
     <ClInclude Include="sfm\include\sfm\pipeline\FeatureExtractionNode.h">
       <Filter>Header Files\pipeline</Filter>
     </ClInclude>
     <ClInclude Include="sfm\include\sfm\app\SfmApp.h">
       <Filter>Header Files\app</Filter>
+    </ClInclude>
+    <ClInclude Include="sfm\include\sfm\algorithm\FeatureExtractor.h">
+      <Filter>Header Files\algorithm</Filter>
+    </ClInclude>
+    <ClInclude Include="sfm\include\sfm\algorithm\SiftFeatureExtractor.h">
+      <Filter>Header Files\algorithm</Filter>
     </ClInclude>
   </ItemGroup>
   <ItemGroup>

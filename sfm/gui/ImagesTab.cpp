@@ -58,7 +58,6 @@ ImagesTab::ImagesTab(sfm::app::SfMApp& app, QWidget* parent) :
 
 }
 
-
 void ImagesTab::OnImportClicked()
 {
     QString dir =

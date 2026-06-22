@@ -1,8 +1,9 @@
 #pragma once
+#include "stdafx.h"
+//#include "../../../../sfm/include/sfm/pipeline/FeatureExtractor.h"
+#include <sfm/algorithm/FeatureExtractor.h>
 
-#include "FeatureExtractor.h"
-
-namespace sfm::algorithms
+namespace sfm::algorithm
 {
     class SiftFeatureExtractor
         : public FeatureExtractor
