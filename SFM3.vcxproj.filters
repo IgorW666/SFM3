@@ -171,4 +171,7 @@
       <Filter>Header Files\gui</Filter>
     </QtMoc>
   </ItemGroup>
+  <ItemGroup>
+    <Text Include="AppMap.txt" />
+  </ItemGroup>
 </Project>

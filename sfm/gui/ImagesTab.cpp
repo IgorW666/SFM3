@@ -7,6 +7,10 @@
 #include <QPushButton>
 #include <QVBoxLayout>
 #include <QHBoxLayout>
+#include <QFileDialog>
+//#include <QPixmap>
+
+#include <filesystem>
 
 ImagesTab::ImagesTab(sfm::app::SfMApp& app, QWidget* parent) :
     QWidget(parent),
@@ -47,4 +51,87 @@ ImagesTab::ImagesTab(sfm::app::SfMApp& app, QWidget* parent) :
     // Assemble everything
     m_mainLayout->addLayout(m_contentLayout);
     m_mainLayout->addLayout(m_buttonLayout);
+
+	// Connect signals
+    connect(m_importButton, &QPushButton::clicked, this, &ImagesTab::OnImportClicked);
+    connect(m_imageList, &QListWidget::currentRowChanged, this, &ImagesTab::OnImageSelectionChanged);
+
+}
+
+
+void ImagesTab::OnImportClicked()
+{
+    QString dir =
+        QFileDialog::getExistingDirectory(
+            this,
+            "Select Image Directory");
+
+    if (dir.isEmpty())
+    {
+        return;
+    }
+
+    m_application.ImportImages(
+        dir.toStdString());
+
+    RefreshImageList();
+}
+
+void ImagesTab::OnImageSelectionChanged()
+{
+    const int row = m_imageList->currentRow();
+
+    if (row < 0 || row >= static_cast<int>(m_imageIdsInDisplayOrder.size()))
+    {
+        m_previewLabel->setText("Image Preview");
+        m_previewLabel->setPixmap(QPixmap());
+        return;
+    }
+
+    const auto imageId = m_imageIdsInDisplayOrder[row];
+    const auto& project = m_application.Project();
+
+    const auto it = project.images.find(imageId);
+    if (it == project.images.end())
+    {
+        m_previewLabel->setText("Image not found");
+        m_previewLabel->setPixmap(QPixmap());
+        return;
+    }
+
+    const QString imagePath =
+        QString::fromStdString(it->second.path);
+
+    QPixmap pixmap(imagePath);
+
+    if (pixmap.isNull())
+    {
+        m_previewLabel->setText("Failed to load image");
+        m_previewLabel->setPixmap(QPixmap());
+        return;
+    }
+
+    m_previewLabel->setPixmap(
+        pixmap.scaled(
+            m_previewLabel->size(),
+            Qt::KeepAspectRatio,
+            Qt::SmoothTransformation));
+}
+
+void ImagesTab::RefreshImageList()
+{
+    m_imageList->clear();
+    m_imageIdsInDisplayOrder.clear();
+
+    const auto& project = m_application.Project();
+
+    for (const auto& [id, image] : project.images)
+    {
+        m_imageIdsInDisplayOrder.push_back(id);
+
+        const auto filename =
+            std::filesystem::path(image.path).filename().string();
+
+        m_imageList->addItem(QString::fromStdString(filename));
+    }
 }

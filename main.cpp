@@ -7,6 +7,8 @@
 #include "sfm/include/sfm/pipeline/FeatureExtractionNode.h"
 #include "sfm/include/sfm/pipeline/SiftFeatureExtractor.h"
 
+// Informacje techniczne w AppMap.txt
+
 int main(int argc, char *argv[])
 {    
     // wywolanie pipeline'u
