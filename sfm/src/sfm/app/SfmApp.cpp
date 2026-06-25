@@ -1,22 +1,26 @@
 #include "stdafx.h"
 
 #include <sfm/app/SfmApp.h>
+
 #include <sfm/pipeline/PipelineContext.h> // needed to construct m_context
 #include <sfm/pipeline/LoadImagesNode.h> // needed for ImportImages implementation
+#include <sfm/pipeline/FeatureExtractionNode.h> // needed for ExtractFeatures implementation
 
-sfm::app::SfMApp::SfMApp() : 
+#include <sfm/algorithm/SiftFeatureExtractor.h>
+
+sfm::app::SfMApplication::SfMApplication() :
     m_project()
     , m_context(m_project) // initialize PipelineContext with the owned Project
 {
 }
 
-const sfm::project::Project& sfm::app::SfMApp::Project() const
+const sfm::project::Project& sfm::app::SfMApplication::Project() const
 {
-    //return m_context.Project();
+    //return m_context.Project();    // NIE !!!
 	return m_project; // return the owned Project directly
 }
 
-void sfm::app::SfMApp::ImportImages(const std::string& directory)
+void sfm::app::SfMApplication::ImportImages(const std::string& directory)
 {
     m_project.images.clear();
     m_project.features.clear();
@@ -26,4 +30,14 @@ void sfm::app::SfMApp::ImportImages(const std::string& directory)
 
     pipeline::LoadImagesNode node(directory);
     node.Execute(m_context);
+}
+
+void sfm::app::SfMApplication::ExtractFeatures()
+{
+
+	auto extractor = algorithm::SiftFeatureExtractor(); // Create a SiftFeatureExtractor instance
+
+	auto node = pipeline::FeatureExtractionNode(extractor); // Create a FeatureExtractor instance
+	node.Execute(m_context);
+
 }

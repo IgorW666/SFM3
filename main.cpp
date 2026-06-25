@@ -2,11 +2,6 @@
 #include "SFM3.h"
 #include <QtWidgets/QApplication>
 
-//#include "sfm/include/sfm/pipeline/PipelineContext.h"
-//#include "sfm/include/sfm/pipeline/LoadImagesNode.h"
-//#include "sfm/include/sfm/pipeline/FeatureExtractionNode.h"
-//#include "sfm/include/sfm/pipeline/SiftFeatureExtractor.h"
-
 #include <sfm/pipeline/PipelineContext.h>
 #include <sfm/pipeline/LoadImagesNode.h>
 #include <sfm/pipeline/FeatureExtractionNode.h>
@@ -29,7 +24,7 @@ int main(int argc, char *argv[])
 
     { // odpal okno
         QApplication app(argc, argv);
-        sfm::app::SfMApp sfmApp;
+        sfm::app::SfMApplication sfmApp;
         SFM3 window(sfmApp);
         window.show();
         return app.exec();

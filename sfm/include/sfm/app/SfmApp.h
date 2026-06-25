@@ -6,13 +6,14 @@
 
 namespace sfm::app {
 
-    class SfMApp
+    class SfMApplication
     {
     public:
 
-        SfMApp();
+        SfMApplication();
 
         void ImportImages(const std::string& directory);
+		void ExtractFeatures();
 
         const sfm::project::Project& Project() const;
 

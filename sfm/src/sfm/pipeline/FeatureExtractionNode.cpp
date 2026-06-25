@@ -1,10 +1,5 @@
 #include "stdafx.h"
 
-//#include "../../../../sfm/include/sfm/pipeline/FeatureExtractionNode.h"
-//#include "../../../../sfm/include/sfm/pipeline/PipelineContext.h"
-//#include "../../../../sfm/include/sfm/project/Project.h"
-//#include "../../../../sfm/include/sfm/pipeline/FeatureExtractor.h"
-
 #include <sfm/pipeline/FeatureExtractionNode.h>
 #include <sfm/pipeline/PipelineContext.h>
 #include <sfm/project/Project.h>

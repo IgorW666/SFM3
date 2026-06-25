@@ -5,13 +5,15 @@
 #include <QPushButton>
 #include <QVBoxLayout>
 
-ImageMatchingTab::ImageMatchingTab(QWidget* parent)
-    : QWidget(parent)
+ImageMatchingTab::ImageMatchingTab(sfm::app::SfMApplication& app, QWidget* parent) :
+    m_application(app),
+    QWidget(parent)
 {
     auto* layout = new QVBoxLayout(this);
 
-    auto* importButton = new QPushButton("Import Images");
+    auto* sequenceButton = new QPushButton("Match Sequential");
+	auto* treeButton = new QPushButton("Match Tree");
 
-    layout->addWidget(importButton);
+    layout->addWidget(sequenceButton);
     layout->addStretch();
 }

@@ -12,7 +12,7 @@
 
 #include <filesystem>
 
-ImagesTab::ImagesTab(sfm::app::SfMApp& app, QWidget* parent) :
+ImagesTab::ImagesTab(sfm::app::SfMApplication& app, QWidget* parent) :
     QWidget(parent),
 	m_application(app)
 {
@@ -60,10 +60,14 @@ ImagesTab::ImagesTab(sfm::app::SfMApp& app, QWidget* parent) :
 
 void ImagesTab::OnImportClicked()
 {
+
+    const QString defaultDir = QString::fromStdString("D:/DANE/DATASETY");
+
     QString dir =
         QFileDialog::getExistingDirectory(
             this,
-            "Select Image Directory");
+            "Select Image Directory",
+            defaultDir);
 
     if (dir.isEmpty())
     {
@@ -72,6 +76,8 @@ void ImagesTab::OnImportClicked()
 
     m_application.ImportImages(
         dir.toStdString());
+
+	auto& project = m_application.Project();    
 
     RefreshImageList();
 }
@@ -128,8 +134,7 @@ void ImagesTab::RefreshImageList()
     {
         m_imageIdsInDisplayOrder.push_back(id);
 
-        const auto filename =
-            std::filesystem::path(image.path).filename().string();
+        const auto filename = std::filesystem::path(image.path).filename().string();
 
         m_imageList->addItem(QString::fromStdString(filename));
     }

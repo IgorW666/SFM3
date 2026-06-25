@@ -15,7 +15,7 @@ class ImagesTab : public QWidget
     Q_OBJECT
 
 public:
-    explicit ImagesTab(sfm::app::SfMApp& app, QWidget* parent = nullptr);
+    explicit ImagesTab(sfm::app::SfMApplication& app, QWidget* parent = nullptr);
 
 private slots:
     void OnImportClicked();
@@ -37,7 +37,7 @@ private:
     QHBoxLayout* m_contentLayout{};
     QHBoxLayout* m_buttonLayout{};
 
-    sfm::app::SfMApp& m_application;
+    sfm::app::SfMApplication& m_application;
 
 private:
     std::vector<sfm::data::ImageId> m_imageIdsInDisplayOrder;

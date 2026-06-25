@@ -12,10 +12,10 @@ class SFM3 : public QMainWindow
     Q_OBJECT
 
 public:
-    explicit SFM3(sfm::app::SfMApp& app, QWidget* parent = nullptr);
+    explicit SFM3(sfm::app::SfMApplication& app, QWidget* parent = nullptr);
 
 private:
-    sfm::app::SfMApp& m_application; // store reference since ctor takes a reference
+    sfm::app::SfMApplication& m_application; // store reference since ctor takes a reference
     QTabWidget* m_tabs{};
 };
 
