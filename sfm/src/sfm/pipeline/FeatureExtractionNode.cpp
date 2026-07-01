@@ -4,8 +4,64 @@
 #include <sfm/pipeline/PipelineContext.h>
 #include <sfm/project/Project.h>
 #include <sfm/algorithm/FeatureExtractor.h>
+#include <sfm/algorithm/ImageLoader.h>
+
 
 namespace sfm::pipeline
+{
+
+    FeatureExtractionNode::FeatureExtractionNode(algorithm::ImageLoader& imageLoader, algorithm::FeatureExtractor& extractor) :
+        imageLoader_(imageLoader),
+        extractor_(extractor)
+    {
+    }
+
+    void FeatureExtractionNode::Execute(PipelineContext& context)
+    {
+        auto& project = context.Project();
+
+        algorithm::ImageLoadingParams loadingParams;
+        loadingParams.convertToGray = true;
+
+        for (const auto& [id, image] : project.images)
+        {
+            cv::Mat img = imageLoader_.Load(
+                image.path,
+                loadingParams);
+
+            if (img.empty())
+            {
+                // TODO: log warning
+                //std::cout << "Warning !!! FeatureExtractionNode::Execute Loaded image is empty: " << image.path << std::endl;
+                continue;
+            }
+
+            project.features[id] =
+                extractor_.Extract(img);
+        }
+    }
+
+
+}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+/*namespace sfm::pipeline
 {
     FeatureExtractionNode::FeatureExtractionNode(algorithm::FeatureExtractor& extractor) :
         extractor_(extractor)
@@ -29,4 +85,4 @@ namespace sfm::pipeline
                 std::move(features);
         }
     }
-}
+}*/

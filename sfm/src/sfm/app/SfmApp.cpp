@@ -6,6 +6,7 @@
 #include <sfm/pipeline/LoadImagesNode.h> // needed for ImportImages implementation
 #include <sfm/pipeline/FeatureExtractionNode.h> // needed for ExtractFeatures implementation
 
+#include <sfm/algorithm/ImageLoaderCV.h>
 #include <sfm/algorithm/SiftFeatureExtractor.h>
 
 sfm::app::SfMApplication::SfMApplication() :
@@ -36,8 +37,9 @@ void sfm::app::SfMApplication::ExtractFeatures()
 {
 
 	auto extractor = algorithm::SiftFeatureExtractor(); // Create a SiftFeatureExtractor instance
+	auto imageLoader = algorithm::ImageLoaderCV(); // Create an ImageLoader instance (using OpenCV)
 
-	auto node = pipeline::FeatureExtractionNode(extractor); // Create a FeatureExtractor instance
+	auto node = pipeline::FeatureExtractionNode(imageLoader, extractor); // Create a FeatureExtractor instance
 	node.Execute(m_context);
 
 }

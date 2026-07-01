@@ -24,6 +24,10 @@ private slots:
 private:
     void RefreshImageList();
 
+protected:
+    void dragEnterEvent(QDragEnterEvent* event) override;
+    void dropEvent(QDropEvent* event) override;
+
 private:
     QListWidget* m_imageList{};
     QLabel* m_previewLabel{};

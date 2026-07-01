@@ -324,10 +324,3 @@ Project should store durable SfM state:
 Project should NOT become a container for arbitrary temporary scratch data
 used only inside one algorithm step.
 Temporary algorithm buffers belong inside the algorithm or pipeline node.
-
-
-
-
-
-
-

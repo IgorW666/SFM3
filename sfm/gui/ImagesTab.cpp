@@ -56,6 +56,7 @@ ImagesTab::ImagesTab(sfm::app::SfMApplication& app, QWidget* parent) :
     connect(m_importButton, &QPushButton::clicked, this, &ImagesTab::OnImportClicked);
     connect(m_imageList, &QListWidget::currentRowChanged, this, &ImagesTab::OnImageSelectionChanged);
 
+    setAcceptDrops(true);
 }
 
 void ImagesTab::OnImportClicked()
@@ -138,4 +139,59 @@ void ImagesTab::RefreshImageList()
 
         m_imageList->addItem(QString::fromStdString(filename));
     }
+}
+
+void ImagesTab::dragEnterEvent(QDragEnterEvent* event)
+{
+    if (event->mimeData()->hasUrls())
+    {
+        event->acceptProposedAction();
+    }
+}
+
+/*void ImagesTab::dropEvent(QDropEvent* event)
+{
+    const QList<QUrl> urls = event->mimeData()->urls();
+
+    if (urls.isEmpty())
+        return;
+
+    const QString path = urls.first().toLocalFile();
+
+    QFileInfo info(path);
+
+    if (!info.isDir())
+        return;
+
+    m_application.ImportImages(path.toStdString());
+
+    RefreshImageList();
+
+    event->acceptProposedAction();
+}*/
+
+void ImagesTab::dropEvent(QDropEvent* event)
+{
+    const QList<QUrl> urls = event->mimeData()->urls();
+
+    for (const QUrl& url : urls)
+    {
+        const QString path = url.toLocalFile();
+        QFileInfo info(path);
+
+        if (info.isDir())
+        {
+            // Import everything in the directory
+            m_application.ImportImages(path.toStdString());
+        }
+        else if (info.isFile())
+        {
+            // Import a single image
+            //m_application.ImportImage(path.toStdString());
+        }
+    }
+
+    RefreshImageList();
+
+    event->acceptProposedAction();
 }

@@ -5,14 +5,15 @@
 #include <QPushButton>
 #include <QVBoxLayout>
 
-FeatureMatchingTab::FeatureMatchingTab(QWidget* parent)
-    : QWidget(parent)
+FeatureMatchingTab::FeatureMatchingTab(sfm::app::SfMApplication& app, QWidget* parent) :
+m_application(app),
+QWidget(parent)
 {
     auto* layout = new QVBoxLayout(this);
 
-    auto* importButton = new QPushButton("Import Images");
+    auto* matchButton = new QPushButton("Match Features");
 
-    layout->addWidget(importButton);
+    layout->addWidget(matchButton);
     layout->addStretch();
 }
 

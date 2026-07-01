@@ -4,6 +4,7 @@
 
 #include <QPushButton>
 #include <QVBoxLayout>
+#include <QComboBox>
 
 ImageMatchingTab::ImageMatchingTab(sfm::app::SfMApplication& app, QWidget* parent) :
     m_application(app),
@@ -11,9 +12,16 @@ ImageMatchingTab::ImageMatchingTab(sfm::app::SfMApplication& app, QWidget* paren
 {
     auto* layout = new QVBoxLayout(this);
 
-    auto* sequenceButton = new QPushButton("Match Sequential");
-	auto* treeButton = new QPushButton("Match Tree");
+	auto* matchTypeComboBox = new QComboBox(this);
 
-    layout->addWidget(sequenceButton);
+	matchTypeComboBox->addItem("Sequence");          // no matching
+	matchTypeComboBox->addItem("Brute Force");       // via Feature Matching
+	matchTypeComboBox->addItem("Neural");            // via Neural Network
+	matchTypeComboBox->addItem("Incremental SFM");   // via Incremental Structure from Motion
+
+    auto* matchButton = new QPushButton("Match Images");
+	
+	layout->addWidget(matchTypeComboBox);
+    layout->addWidget(matchButton);	
     layout->addStretch();
 }

@@ -9,7 +9,6 @@ FeaturesTab::FeaturesTab(sfm::app::SfMApplication& app, QWidget* parent) :
 	m_application(app),
     QWidget(parent)
 {
-
     auto* mainLayout = new QVBoxLayout(this);
 
     auto* topLayout = new QHBoxLayout;
@@ -24,9 +23,26 @@ FeaturesTab::FeaturesTab(sfm::app::SfMApplication& app, QWidget* parent) :
 	auto* featDensityLabel = new QLabel("Feature Density:", m_sidebar);
     
     sidebarLayout->addWidget(descTypeLabel);
-    sidebarLayout->addWidget(m_descTypeComboBox);
+	sidebarLayout->addWidget(m_descTypeComboBox); // SIFT, AKAZE..
 	sidebarLayout->addWidget(featDensityLabel);
-    sidebarLayout->addWidget(m_featDensityComboBox);
+    sidebarLayout->addWidget(m_featDensityComboBox); // DEFAULT, LOW, MEDIUM, HIGH
+
+	m_descTypeComboBox->addItem("SIFT"); // default
+	m_descTypeComboBox->addItem("AKAZE");
+
+	m_featDensityComboBox->addItem("DEFAULT"); // default
+	m_featDensityComboBox->addItem("LOW");
+	m_featDensityComboBox->addItem("MEDIUM");
+	m_featDensityComboBox->addItem("HIGH");
+
+    // Filters
+	m_imageFilterComboBox = new QComboBox(m_sidebar);
+	auto* imageFilterLabel = new QLabel("Image Filter:", m_sidebar);
+	sidebarLayout->addWidget(imageFilterLabel);
+	sidebarLayout->addWidget(m_imageFilterComboBox); // CLAHE, NONE
+
+	m_imageFilterComboBox->addItem("CLAHE"); // default
+	m_imageFilterComboBox->addItem("NONE");
 
     sidebarLayout->addStretch();
 

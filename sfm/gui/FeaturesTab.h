@@ -28,6 +28,7 @@ private:
     // Sidebar controls
     QComboBox* m_descTypeComboBox = nullptr;
     QComboBox* m_featDensityComboBox = nullptr;
+	QComboBox* m_imageFilterComboBox = nullptr;
 
     // Display
     QListWidget* m_viewList = nullptr;

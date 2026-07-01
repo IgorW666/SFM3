@@ -118,6 +118,12 @@
     <ClCompile Include="sfm\src\sfm\algorithm\SiftFeatureExtractor.cpp">
       <Filter>Source Files\algorithm</Filter>
     </ClCompile>
+    <ClCompile Include="sfm\src\sfm\algorithm\ImageLoaderCV.cpp">
+      <Filter>Source Files\algorithm</Filter>
+    </ClCompile>
+    <ClCompile Include="sfm\src\sfm\algorithm\ImageLoaderQT.cpp">
+      <Filter>Source Files\algorithm</Filter>
+    </ClCompile>
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="sfm\include\sfm\data\Camera.h">
@@ -162,6 +168,15 @@
     <ClInclude Include="sfm\include\sfm\algorithm\SiftFeatureExtractor.h">
       <Filter>Header Files\algorithm</Filter>
     </ClInclude>
+    <ClInclude Include="sfm\include\sfm\algorithm\ImageLoaderCV.h">
+      <Filter>Header Files\algorithm</Filter>
+    </ClInclude>
+    <ClInclude Include="sfm\include\sfm\algorithm\ImageLoaderQT.h">
+      <Filter>Header Files\algorithm</Filter>
+    </ClInclude>
+    <ClInclude Include="sfm\include\sfm\algorithm\ImageLoader.h">
+      <Filter>Header Files\algorithm</Filter>
+    </ClInclude>
   </ItemGroup>
   <ItemGroup>
     <QtMoc Include="sfm\gui\ImagesTab.h">
@@ -179,5 +194,6 @@
   </ItemGroup>
   <ItemGroup>
     <Text Include="AppMap.txt" />
+    <Text Include="AppMapExtract.txt" />
   </ItemGroup>
 </Project>

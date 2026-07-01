@@ -10,6 +10,6 @@ namespace sfm::algorithm
     {
     public:
 
-        data::FeatureSet Extract(const std::string& imagePath) override;
+        data::FeatureSet Extract(const cv::Mat& image) override;
     };
 }
