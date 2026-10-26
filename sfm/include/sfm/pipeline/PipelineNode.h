@@ -10,7 +10,6 @@ namespace sfm::pipeline
 
         virtual ~PipelineNode() = default;
 
-        virtual void Execute(
-            PipelineContext& context) = 0;
+        virtual void Execute(PipelineContext& context) = 0;
     };
 }

@@ -10,14 +10,13 @@ namespace sfm::pipeline
     {
     public:
 
-        explicit LoadImagesNode(
-            std::filesystem::path imageDirectory);
+        explicit LoadImagesNode(std::vector<std::filesystem::path> imagePaths);
 
-        void Execute(
-            PipelineContext& context) override;
+        void Execute(PipelineContext& context) override;        
+            
 
     private:
 
-        std::filesystem::path imageDirectory_;
+        std::vector<std::filesystem::path> imagePaths_;
     };
 }

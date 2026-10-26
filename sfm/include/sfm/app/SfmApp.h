@@ -12,13 +12,16 @@ namespace sfm::app {
 
         SfMApplication();
 
-        void ImportImages(const std::string& directory);
+	public: // "controller" methods, called by the GUI or CLI
+        void ImportImages(const std::vector<std::filesystem::path>& imagePaths);
 		void ExtractFeatures();
+		void MatchImages(); // probably deprecated
+		void AlignImages(); // changing tabs to "Sparse Reconstruction"
 
+    public: // the rest
         const sfm::project::Project& Project() const;
 
     private:
-
         sfm::project::Project m_project; // SfmApp owns Project, PipelineContext references it
         sfm::pipeline::PipelineContext m_context;
     };

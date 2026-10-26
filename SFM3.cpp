@@ -5,8 +5,9 @@
 
 #include <sfm/gui/ImagesTab.h>
 #include <sfm/gui/FeaturesTab.h>
-#include <sfm/gui/ImageMatchingTab.h>
-#include <sfm/gui/FeatureMatchingTab.h>
+//#include <sfm/gui/ImageMatchingTab.h>          // changing to Sparse Reconstruction Tab
+//#include <sfm/gui/FeatureMatchingTab.h>        // changing to Sparse Reconstruction Tab
+#include <sfm/gui/SparseReconstructionTab.h>
 
 
 SFM3::SFM3(sfm::app::SfMApplication& app , QWidget* parent)
@@ -15,12 +16,12 @@ SFM3::SFM3(sfm::app::SfMApplication& app , QWidget* parent)
 {
     m_tabs = new QTabWidget(this);
 
-    // PAMIETAJ ZEBY USTAWIC KOMPILACJE PRZEZ MOC W HEADERACH !!!
+    // REMEMBER TO SET COMPILERS TO MOC IN THE HEADERS !!!
 
     m_tabs->addTab(new ImagesTab(m_application), "Images");
 	m_tabs->addTab(new FeaturesTab(m_application), "Features");
-	m_tabs->addTab(new ImageMatchingTab(m_application), "Image Matching");
-	m_tabs->addTab(new FeatureMatchingTab(m_application), "Feature Matching");
+	//m_tabs->addTab(new ImageMatchingTab(m_application), "Image Matching");
+	//m_tabs->addTab(new FeatureMatchingTab(m_application), "Feature Matching");
 
     setCentralWidget(m_tabs);
 

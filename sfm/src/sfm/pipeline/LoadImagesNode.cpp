@@ -1,47 +1,48 @@
 #include "stdafx.h"
 
-#include "../../../include/sfm/pipeline/LoadImagesNode.h"
+#include <sfm/pipeline/LoadImagesNode.h>
+#include <sfm/pipeline/PipelineContext.h>
+#include <sfm/data/Image.h>
 
 #include <filesystem>
-
-#include "../../../include/sfm/pipeline/PipelineContext.h"
-#include "../../../include/sfm/data/Image.h"
+#include <algorithm>
 
 namespace fs = std::filesystem;
 
 namespace sfm::pipeline
 {
-    LoadImagesNode::LoadImagesNode(
-        fs::path imageDirectory)
-        :
-        imageDirectory_(std::move(imageDirectory))
+    LoadImagesNode::LoadImagesNode(std::vector<std::filesystem::path> imagePaths) :
+        imagePaths_(std::move(imagePaths))
     {
     }
 
-    void LoadImagesNode::Execute(
-        PipelineContext& context)
+    void LoadImagesNode::Execute(PipelineContext& context)
     {
-        auto& project =
-            context.Project();
+        auto& project = context.Project();
 
+        // Start nextId after the highest existing id to avoid collisions
         data::ImageId nextId = 0;
-
-        for (const auto& entry :
-            fs::directory_iterator(imageDirectory_))
+        for (const auto& kv : project.images)
         {
-            if (!entry.is_regular_file())
+            if (kv.first >= nextId)
+                nextId = kv.first + 1;
+        }
+
+        for (const auto& path : imagePaths_)
+        {
+            std::error_code ec;
+            if (!fs::is_regular_file(path, ec))
             {
                 continue;
             }
 
             data::Image image;
-
             image.id = nextId++;
-            image.path = entry.path().string();
+            image.path = path.string();
 
             project.images.emplace(
                 image.id,
                 std::move(image));
         }
     }
-}
+} // namespace sfm::pipeline

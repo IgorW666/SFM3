@@ -8,13 +8,21 @@
 #include <QVBoxLayout>
 #include <QHBoxLayout>
 #include <QFileDialog>
-//#include <QPixmap>
+#include <QFileInfo>
+#include <QMimeData>
+#include <QDropEvent>
+#include <QDragEnterEvent>
+#include <QPixmap>
+#include <QUrl>
 
 #include <filesystem>
+#include <algorithm>
+#include <cctype>
+#include <unordered_set>
 
 ImagesTab::ImagesTab(sfm::app::SfMApplication& app, QWidget* parent) :
     QWidget(parent),
-	m_application(app)
+    m_application(app)
 {
     // Main vertical layout
     m_mainLayout = new QVBoxLayout(this);
@@ -52,7 +60,7 @@ ImagesTab::ImagesTab(sfm::app::SfMApplication& app, QWidget* parent) :
     m_mainLayout->addLayout(m_contentLayout);
     m_mainLayout->addLayout(m_buttonLayout);
 
-	// Connect signals
+    // Connect signals
     connect(m_importButton, &QPushButton::clicked, this, &ImagesTab::OnImportClicked);
     connect(m_imageList, &QListWidget::currentRowChanged, this, &ImagesTab::OnImageSelectionChanged);
 
@@ -61,7 +69,6 @@ ImagesTab::ImagesTab(sfm::app::SfMApplication& app, QWidget* parent) :
 
 void ImagesTab::OnImportClicked()
 {
-
     const QString defaultDir = QString::fromStdString("D:/DANE/DATASETY");
 
     QString dir =
@@ -75,10 +82,10 @@ void ImagesTab::OnImportClicked()
         return;
     }
 
-    m_application.ImportImages(
-        dir.toStdString());
-
-	auto& project = m_application.Project();    
+    // ImportImages expects std::vector<std::filesystem::path>
+    std::vector<std::filesystem::path> paths;
+    paths.push_back(std::filesystem::path(dir.toStdString()));
+    m_application.ImportImages(paths);
 
     RefreshImageList();
 }
@@ -143,55 +150,118 @@ void ImagesTab::RefreshImageList()
 
 void ImagesTab::dragEnterEvent(QDragEnterEvent* event)
 {
+    // Accept only if it contains file URLs
+    if (!event || !event->mimeData())
+    {
+        event->ignore();
+        return;
+    }
+
     if (event->mimeData()->hasUrls())
     {
-        event->acceptProposedAction();
+        // small optimization: check if any of the urls point to supported items
+        const QList<QUrl> urls = event->mimeData()->urls();
+        for (const QUrl& url : urls)
+        {
+            const QFileInfo info(url.toLocalFile());
+            if (info.exists())
+            {
+                event->acceptProposedAction();
+                return;
+            }
+        }
     }
+
+    event->ignore();
 }
 
-/*void ImagesTab::dropEvent(QDropEvent* event)
+/* Helper: supported extensions check */
+static bool IsSupportedImage(const std::filesystem::path& p)
 {
-    const QList<QUrl> urls = event->mimeData()->urls();
+    static const std::unordered_set<std::string> supported = {
+        ".jpg", ".jpeg", ".png", ".bmp", ".tif", ".tiff", ".gif"
+    };
 
-    if (urls.isEmpty())
-        return;
+    std::string ext = p.extension().string();
+    std::transform(ext.begin(), ext.end(), ext.begin(),
+                   [](unsigned char c) { return static_cast<char>(std::tolower(c)); });
 
-    const QString path = urls.first().toLocalFile();
+    return !ext.empty() && supported.find(ext) != supported.end();
+}
 
-    QFileInfo info(path);
-
-    if (!info.isDir())
-        return;
-
-    m_application.ImportImages(path.toStdString());
-
-    RefreshImageList();
-
-    event->acceptProposedAction();
-}*/
-
-void ImagesTab::dropEvent(QDropEvent* event)
+static bool IsSupportedImage(const std::string& p)
 {
-    const QList<QUrl> urls = event->mimeData()->urls();
+    return IsSupportedImage(std::filesystem::path(p));
+}
 
-    for (const QUrl& url : urls)
+std::vector<std::filesystem::path> ImagesTab::CollectImages(const QList<QUrl>& urls)
+{
+    std::vector<std::filesystem::path> images;
+
+    for (const auto& url : urls)
     {
-        const QString path = url.toLocalFile();
-        QFileInfo info(path);
+        const QString local = url.toLocalFile();
+        if (local.isEmpty())
+            continue;
+
+        QFileInfo info(local);
 
         if (info.isDir())
         {
-            // Import everything in the directory
-            m_application.ImportImages(path.toStdString());
+            // iterate top-level entries in the directory
+            try
+            {
+                for (const auto& entry : std::filesystem::directory_iterator(info.filePath().toStdString()))
+                {
+                    if (!entry.is_regular_file())
+                        continue;
+
+                    const auto& p = entry.path();
+                    if (IsSupportedImage(p))
+                        images.push_back(p);
+                }
+            }
+            catch (const std::exception&)
+            {
+                // ignore directory iteration errors for now
+            }
         }
         else if (info.isFile())
         {
-            // Import a single image
-            //m_application.ImportImage(path.toStdString());
+            const auto p = std::filesystem::path(info.filePath().toStdString());
+            if (IsSupportedImage(p))
+                images.push_back(p);
         }
     }
 
-    RefreshImageList();
+    return images;
+}
 
-    event->acceptProposedAction();
+void ImagesTab::dropEvent(QDropEvent* event)
+{
+    if (!event || !event->mimeData())
+    {
+        event->ignore();
+        return;
+    }
+
+    const QList<QUrl> urls = event->mimeData()->urls();
+    if (urls.isEmpty())
+    {
+        event->ignore();
+        return;
+    }
+
+    auto images = CollectImages(urls);
+
+    if (!images.empty())
+    {
+        m_application.ImportImages(images);
+        RefreshImageList();
+        event->acceptProposedAction();
+    }
+    else
+    {
+        event->ignore();
+    }
 }

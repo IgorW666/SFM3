@@ -1,6 +1,11 @@
 #pragma once
 
 #include <QWidget>
+#include <QList>
+#include <QUrl>
+
+#include <vector>
+#include <filesystem>
 
 #include <sfm/app/SfmApp.h>
 
@@ -23,6 +28,7 @@ private slots:
 
 private:
     void RefreshImageList();
+    std::vector<std::filesystem::path> CollectImages(const QList<QUrl>& urls);
 
 protected:
     void dragEnterEvent(QDragEnterEvent* event) override;

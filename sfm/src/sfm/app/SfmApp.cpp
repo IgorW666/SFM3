@@ -21,25 +21,28 @@ const sfm::project::Project& sfm::app::SfMApplication::Project() const
 	return m_project; // return the owned Project directly
 }
 
-void sfm::app::SfMApplication::ImportImages(const std::string& directory)
+void sfm::app::SfMApplication::ImportImages(const std::vector<std::filesystem::path>& imagePaths)
 {
+  // na razie niech bedzie ze sie resetuje. pozniej trzeba to przekminic
     m_project.images.clear();
     m_project.features.clear();
     m_project.cameras.clear();
     m_project.views.clear();
     m_project.landmarks.clear();
-
-    pipeline::LoadImagesNode node(directory);
-    node.Execute(m_context);
+    pipeline::LoadImagesNode node(imagePaths);
+	node.Execute(m_context);
 }
 
 void sfm::app::SfMApplication::ExtractFeatures()
 {
+    auto extractor = algorithm::SiftFeatureExtractor(); // Create a SiftFeatureExtractor instance
+    auto imageLoader = algorithm::ImageLoaderCV(); // Create an ImageLoader instance (using OpenCV)
 
-	auto extractor = algorithm::SiftFeatureExtractor(); // Create a SiftFeatureExtractor instance
-	auto imageLoader = algorithm::ImageLoaderCV(); // Create an ImageLoader instance (using OpenCV)
+    auto node = pipeline::FeatureExtractionNode(imageLoader, extractor); // Create a FeatureExtractor instance
+    node.Execute(m_context);
+}
 
-	auto node = pipeline::FeatureExtractionNode(imageLoader, extractor); // Create a FeatureExtractor instance
-	node.Execute(m_context);
-
+void sfm::app::SfMApplication::MatchImages()
+{
+	//auto matcher = algorithm::BruteForceMatcher(); // Create a BruteForceMatcher instance
 }
