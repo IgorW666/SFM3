@@ -5,9 +5,10 @@
 #include <QPushButton>
 #include <QVBoxLayout>
 
+// DEPRECATED: "Feature Matching Tab" and "Image Matching Tab" are now combined into a single "Sparse Reconstruction Tab"
+
 FeatureMatchingTab::FeatureMatchingTab(sfm::app::SfMApplication& app, QWidget* parent) :
-m_application(app),
-QWidget(parent)
+m_application(app), QWidget(parent)
 {
     auto* layout = new QVBoxLayout(this);
 

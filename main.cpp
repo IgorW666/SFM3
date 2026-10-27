@@ -7,22 +7,26 @@
 #include <sfm/pipeline/FeatureExtractionNode.h>
 #include <sfm/algorithm/SiftFeatureExtractor.h>
 
-// Informacje techniczne w AppMap.txt
+// tech details and architecture overview in AppMap.txt (or AppMapExtract.txt)
+
+// TODO:
+// - masking via u2net (cv::dnn cpu)
+// - QTCore for thread menagement and event loop
 
 int main(int argc, char *argv[])
 {    
-    // wywolanie pipeline'u
-    //sfm::pipeline::PipelineContext context;
-    //sfm::pipeline::LoadImagesNode loadImages("D:/DANE/DATASETY/crazyhorse");
-    //sfm::algorithms::SiftFeatureExtractor extractor;
-    //sfm::pipeline::FeatureExtractionNode featureNode(extractor);
-    //loadImages.Execute(context);
-    //featureNode.Execute(context);
-    // dane dostepne pod:
-    //auto images = context.Project().images;
-    //auto features = context.Project().features;    
+    // pipeline call
+    // sfm::pipeline::PipelineContext context;
+    // sfm::pipeline::LoadImagesNode loadImages("D:/DANE/DATASETY/crazyhorse");
+    // sfm::algorithms::SiftFeatureExtractor extractor;
+    // sfm::pipeline::FeatureExtractionNode featureNode(extractor);
+    // loadImages.Execute(context);
+    // featureNode.Execute(context);
+    // data available at:
+    // auto images = context.Project().images;
+    // auto features = context.Project().features;    
 
-    { // odpal okno
+    { // launch window
         QApplication app(argc, argv);
         sfm::app::SfMApplication sfmApp;
         SFM3 window(sfmApp);

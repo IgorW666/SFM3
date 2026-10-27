@@ -25,9 +25,7 @@ namespace sfm::pipeline
 
         for (const auto& [id, image] : project.images)
         {
-            cv::Mat img = imageLoader_.Load(
-                image.path,
-                loadingParams);
+            cv::Mat img = imageLoader_.Load(image.path, loadingParams);
 
             if (img.empty())
             {
@@ -36,8 +34,7 @@ namespace sfm::pipeline
                 continue;
             }
 
-            project.features[id] =
-                extractor_.Extract(img);
+            project.features[id] = extractor_.Extract(img);
         }
     }
 

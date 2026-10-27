@@ -1,4 +1,4 @@
-#include "stdafx.h"
+#include "stdafx.h" // get rid of this ancient thing
 
 #include <sfm/app/SfmApp.h>
 
@@ -17,13 +17,13 @@ sfm::app::SfMApplication::SfMApplication() :
 
 const sfm::project::Project& sfm::app::SfMApplication::Project() const
 {
-    //return m_context.Project();    // NIE !!!
+    //return m_context.Project();    // NO !!!
 	return m_project; // return the owned Project directly
 }
 
 void sfm::app::SfMApplication::ImportImages(const std::vector<std::filesystem::path>& imagePaths)
 {
-  // na razie niech bedzie ze sie resetuje. pozniej trzeba to przekminic
+  // it will reset for now
     m_project.images.clear();
     m_project.features.clear();
     m_project.cameras.clear();
@@ -45,4 +45,9 @@ void sfm::app::SfMApplication::ExtractFeatures()
 void sfm::app::SfMApplication::MatchImages()
 {
 	//auto matcher = algorithm::BruteForceMatcher(); // Create a BruteForceMatcher instance
+}
+
+void sfm::app::SfMApplication::SparseReconstruction()
+{
+	// only sequential alignment for now, no matching
 }

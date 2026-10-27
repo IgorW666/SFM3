@@ -22,6 +22,7 @@ SFM3::SFM3(sfm::app::SfMApplication& app , QWidget* parent)
 	m_tabs->addTab(new FeaturesTab(m_application), "Features");
 	//m_tabs->addTab(new ImageMatchingTab(m_application), "Image Matching");
 	//m_tabs->addTab(new FeatureMatchingTab(m_application), "Feature Matching");
+	m_tabs->addTab(new SparseReconstructionTab(m_application), "Sparse Reconstruction");
 
     setCentralWidget(m_tabs);
 

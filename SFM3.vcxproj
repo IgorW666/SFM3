@@ -127,7 +127,7 @@
     <QtMoc Include="sfm\gui\FeatureMatchingTab.h" />
     <QtMoc Include="sfm\gui\FeaturesTab.h" />
     <QtMoc Include="sfm\gui\ImageMatchingTab.h" />
-    <ClInclude Include="sfm\gui\SparseReconstructionTab.h" />
+    <QtMoc Include="sfm\gui\SparseReconstructionTab.h" />
     <ClInclude Include="sfm\include\sfm\algorithm\FeatureExtractor.h" />
     <ClInclude Include="sfm\include\sfm\algorithm\ImageLoader.h" />
     <ClInclude Include="sfm\include\sfm\algorithm\ImageLoaderCV.h" />
@@ -153,6 +153,7 @@
     <ClInclude Include="sfm\include\sfm\pipeline\LoadImagesNode.h" />
     <ClInclude Include="sfm\include\sfm\pipeline\PipelineContext.h" />
     <ClInclude Include="sfm\include\sfm\pipeline\PipelineNode.h" />
+    <ClInclude Include="sfm\include\sfm\pipeline\SequentialReconstructionNode.h" />
     <ClInclude Include="sfm\include\sfm\project\Project.h" />
     <ClInclude Include="stdafx.h" />
     <ClCompile Include="sfm\gui\FeatureMatchingTab.cpp" />
@@ -169,6 +170,7 @@
     <ClCompile Include="sfm\src\sfm\pipeline\ImageMatchingNode.cpp" />
     <ClCompile Include="sfm\src\sfm\pipeline\LoadImagesNode.cpp" />
     <ClCompile Include="sfm\src\sfm\pipeline\PipelineContext.cpp" />
+    <ClCompile Include="sfm\src\sfm\pipeline\SequentialReconstructionNode.cpp" />
     <ClCompile Include="stdafx.cpp">
       <PrecompiledHeader Condition="'$(Configuration)|$(Platform)' == 'Debug|x64'">Create</PrecompiledHeader>
       <PrecompiledHeader Condition="'$(Configuration)|$(Platform)' == 'Release|x64'">Create</PrecompiledHeader>

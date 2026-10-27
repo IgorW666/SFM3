@@ -12,11 +12,11 @@ namespace sfm::app {
 
         SfMApplication();
 
-	public: // "controller" methods, called by the GUI or CLI
+	public: // "controller" methods, called by the GUI
         void ImportImages(const std::vector<std::filesystem::path>& imagePaths);
 		void ExtractFeatures();
 		void MatchImages(); // probably deprecated
-		void AlignImages(); // changing tabs to "Sparse Reconstruction"
+		void SparseReconstruction(); // changing tabs to "Sparse Reconstruction"
 
     public: // the rest
         const sfm::project::Project& Project() const;

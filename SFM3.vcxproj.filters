@@ -133,6 +133,9 @@
     <ClCompile Include="sfm\gui\SparseReconstructionTab.cpp">
       <Filter>Source Files\gui</Filter>
     </ClCompile>
+    <ClCompile Include="sfm\src\sfm\pipeline\SequentialReconstructionNode.cpp">
+      <Filter>Source Files\pipeline</Filter>
+    </ClCompile>
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="sfm\include\sfm\data\Camera.h">
@@ -213,8 +216,8 @@
     <ClInclude Include="sfm\include\sfm\pipeline\ImageMatchingNode.h">
       <Filter>Header Files\pipeline</Filter>
     </ClInclude>
-    <ClInclude Include="sfm\gui\SparseReconstructionTab.h">
-      <Filter>Header Files\gui</Filter>
+    <ClInclude Include="sfm\include\sfm\pipeline\SequentialReconstructionNode.h">
+      <Filter>Header Files\pipeline</Filter>
     </ClInclude>
   </ItemGroup>
   <ItemGroup>
@@ -228,6 +231,9 @@
       <Filter>Header Files\gui</Filter>
     </QtMoc>
     <QtMoc Include="sfm\gui\FeatureMatchingTab.h">
+      <Filter>Header Files\gui</Filter>
+    </QtMoc>
+    <QtMoc Include="sfm\gui\SparseReconstructionTab.h">
       <Filter>Header Files\gui</Filter>
     </QtMoc>
   </ItemGroup>
