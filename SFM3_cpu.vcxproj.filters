@@ -1,0 +1,214 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Project ToolsVersion="4.0" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
+  <ItemGroup>
+    <Filter Include="Source Files">
+      <UniqueIdentifier>{4FC737F1-C7A5-4376-A066-2A32D752A2FF}</UniqueIdentifier>
+      <Extensions>qml;cpp;c;cc;cxx;def;odl;idl;hpj;bat;asm;asmx</Extensions>
+    </Filter>
+    <Filter Include="Header Files">
+      <UniqueIdentifier>{93995380-89BD-4b04-88EB-625FBE52EBFB}</UniqueIdentifier>
+      <Extensions>h;hh;hpp;hxx;hm;inl;inc;xsd</Extensions>
+    </Filter>
+    <Filter Include="Resource Files">
+      <UniqueIdentifier>{67DA6AB6-F800-4c08-8B7A-83BB121AAD01}</UniqueIdentifier>
+      <Extensions>qrc;rc;ico;cur;bmp;dlg;rc2;rct;bin;rgs;gif;jpg;jpeg;jpe;resx;tiff;tif;png;wav;mfcribbon-ms</Extensions>
+    </Filter>
+    <Filter Include="Form Files">
+      <UniqueIdentifier>{99349809-55BA-4b9d-BF79-8FDBB0286EB3}</UniqueIdentifier>
+      <Extensions>ui</Extensions>
+    </Filter>
+    <Filter Include="Translation Files">
+      <UniqueIdentifier>{639EADAA-A684-42e4-A9AD-28FC9BCB8F7C}</UniqueIdentifier>
+      <Extensions>ts</Extensions>
+    </Filter>
+    <Filter Include="Header Files\app">
+      <UniqueIdentifier>{4d5749ef-9436-4cee-877b-db204781aaf5}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Header Files\algorithm">
+      <UniqueIdentifier>{1870d45a-34e8-4bc9-9261-596ba662e8ce}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Header Files\data">
+      <UniqueIdentifier>{3bf3a90b-7003-46e7-a088-ba4c7f758490}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Header Files\pipeline">
+      <UniqueIdentifier>{16eca85e-bbc6-4bf2-8c8e-41559bf56acd}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Header Files\project">
+      <UniqueIdentifier>{3b000e91-a6f0-475e-9ee1-0c74cb712116}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Header Files\gui">
+      <UniqueIdentifier>{dd4d0e8f-263f-4efc-b99f-633cf41a9289}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Source Files\app">
+      <UniqueIdentifier>{2aff1307-99b3-4d1f-948f-57ffb08d9d78}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Source Files\algorithm">
+      <UniqueIdentifier>{147eb75a-fa1f-44b6-a8fa-ec08a224b110}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Source Files\project">
+      <UniqueIdentifier>{716373ef-299e-4702-8d30-7a3894424bbb}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Source Files\pipeline">
+      <UniqueIdentifier>{3d029870-f406-4b6f-81ba-923e5a77c2a0}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Header Files\pipeline\graph">
+      <UniqueIdentifier>{520ad3df-1a71-4de9-93f3-27358c313686}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Source Files\gui">
+      <UniqueIdentifier>{092ead9a-ef6f-4853-8f74-7c1f539e78ca}</UniqueIdentifier>
+    </Filter>
+  </ItemGroup>
+  <ItemGroup>
+    <ClCompile Include="main.cpp">
+      <Filter>Source Files</Filter>
+    </ClCompile>
+    <ClCompile Include="SFM3.cpp">
+      <Filter>Source Files</Filter>
+    </ClCompile>
+    <ClCompile Include="sfm\src\sfm\app\SfmApp.cpp">
+      <Filter>Source Files\app</Filter>
+    </ClCompile>
+    <ClCompile Include="sfm\src\sfm\algorithm\FeatureExtractor.cpp">
+      <Filter>Source Files\algorithm</Filter>
+    </ClCompile>
+    <ClCompile Include="sfm\src\sfm\algorithm\ImageLoaderCV.cpp">
+      <Filter>Source Files\algorithm</Filter>
+    </ClCompile>
+    <ClCompile Include="sfm\src\sfm\algorithm\ImageLoaderQT.cpp">
+      <Filter>Source Files\algorithm</Filter>
+    </ClCompile>
+    <ClCompile Include="sfm\src\sfm\algorithm\SiftFeatureExtractor.cpp">
+      <Filter>Source Files\algorithm</Filter>
+    </ClCompile>
+    <ClCompile Include="sfm\src\sfm\pipeline\FeatureExtractionNode.cpp">
+      <Filter>Source Files\pipeline</Filter>
+    </ClCompile>
+    <ClCompile Include="sfm\src\sfm\pipeline\ImageMatchingNode.cpp">
+      <Filter>Source Files\pipeline</Filter>
+    </ClCompile>
+    <ClCompile Include="sfm\src\sfm\pipeline\LoadImagesNode.cpp">
+      <Filter>Source Files\pipeline</Filter>
+    </ClCompile>
+    <ClCompile Include="sfm\src\sfm\pipeline\PipelineContext.cpp">
+      <Filter>Source Files\pipeline</Filter>
+    </ClCompile>
+    <ClCompile Include="sfm\gui\FeatureMatchingTab.cpp">
+      <Filter>Source Files\gui</Filter>
+    </ClCompile>
+    <ClCompile Include="sfm\gui\FeaturesTab.cpp">
+      <Filter>Source Files\gui</Filter>
+    </ClCompile>
+    <ClCompile Include="sfm\gui\ImageMatchingTab.cpp">
+      <Filter>Source Files\gui</Filter>
+    </ClCompile>
+    <ClCompile Include="sfm\gui\ImagesTab.cpp">
+      <Filter>Source Files\gui</Filter>
+    </ClCompile>
+    <ClCompile Include="sfm\gui\SparseReconstructionTab.cpp">
+      <Filter>Source Files\gui</Filter>
+    </ClCompile>
+  </ItemGroup>
+  <ItemGroup>
+    <QtMoc Include="SFM3.h">
+      <Filter>Header Files</Filter>
+    </QtMoc>
+    <QtMoc Include="sfm\gui\FeatureMatchingTab.h">
+      <Filter>Header Files\gui</Filter>
+    </QtMoc>
+    <QtMoc Include="sfm\gui\FeaturesTab.h">
+      <Filter>Header Files\gui</Filter>
+    </QtMoc>
+    <QtMoc Include="sfm\gui\ImageMatchingTab.h">
+      <Filter>Header Files\gui</Filter>
+    </QtMoc>
+    <QtMoc Include="sfm\gui\ImagesTab.h">
+      <Filter>Header Files\gui</Filter>
+    </QtMoc>
+    <QtMoc Include="sfm\gui\SparseReconstructionTab.h">
+      <Filter>Header Files\gui</Filter>
+    </QtMoc>
+  </ItemGroup>
+  <ItemGroup>
+    <ClInclude Include="sfm\include\sfm\app\SfmApp.h">
+      <Filter>Header Files\app</Filter>
+    </ClInclude>
+    <ClInclude Include="sfm\include\sfm\algorithm\FeatureExtractor.h">
+      <Filter>Header Files\algorithm</Filter>
+    </ClInclude>
+    <ClInclude Include="sfm\include\sfm\algorithm\ImageLoader.h">
+      <Filter>Header Files\algorithm</Filter>
+    </ClInclude>
+    <ClInclude Include="sfm\include\sfm\algorithm\ImageLoaderCV.h">
+      <Filter>Header Files\algorithm</Filter>
+    </ClInclude>
+    <ClInclude Include="sfm\include\sfm\algorithm\ImageLoaderQT.h">
+      <Filter>Header Files\algorithm</Filter>
+    </ClInclude>
+    <ClInclude Include="sfm\include\sfm\algorithm\SiftFeatureExtractor.h">
+      <Filter>Header Files\algorithm</Filter>
+    </ClInclude>
+    <ClInclude Include="sfm\include\sfm\data\Camera.h">
+      <Filter>Header Files\data</Filter>
+    </ClInclude>
+    <ClInclude Include="sfm\include\sfm\data\Data.h">
+      <Filter>Header Files\data</Filter>
+    </ClInclude>
+    <ClInclude Include="sfm\include\sfm\data\FeatureSet.h">
+      <Filter>Header Files\data</Filter>
+    </ClInclude>
+    <ClInclude Include="sfm\include\sfm\data\Image.h">
+      <Filter>Header Files\data</Filter>
+    </ClInclude>
+    <ClInclude Include="sfm\include\sfm\data\Landmark.h">
+      <Filter>Header Files\data</Filter>
+    </ClInclude>
+    <ClInclude Include="sfm\include\sfm\data\Types.h">
+      <Filter>Header Files\data</Filter>
+    </ClInclude>
+    <ClInclude Include="sfm\include\sfm\data\View.h">
+      <Filter>Header Files\data</Filter>
+    </ClInclude>
+    <ClInclude Include="sfm\include\sfm\project\Project.h">
+      <Filter>Header Files\project</Filter>
+    </ClInclude>
+    <ClInclude Include="sfm\include\sfm\pipeline\FeatureExtractionNode.h">
+      <Filter>Header Files\pipeline</Filter>
+    </ClInclude>
+    <ClInclude Include="sfm\include\sfm\pipeline\ImageMatchingNode.h">
+      <Filter>Header Files\pipeline</Filter>
+    </ClInclude>
+    <ClInclude Include="sfm\include\sfm\pipeline\LoadImagesNode.h">
+      <Filter>Header Files\pipeline</Filter>
+    </ClInclude>
+    <ClInclude Include="sfm\include\sfm\pipeline\PipelineContext.h">
+      <Filter>Header Files\pipeline</Filter>
+    </ClInclude>
+    <ClInclude Include="sfm\include\sfm\pipeline\PipelineNode.h">
+      <Filter>Header Files\pipeline</Filter>
+    </ClInclude>
+    <ClInclude Include="sfm\include\sfm\pipeline\graph\BFSTraversal.h">
+      <Filter>Header Files\pipeline\graph</Filter>
+    </ClInclude>
+    <ClInclude Include="sfm\include\sfm\pipeline\graph\DFSTraversal.h">
+      <Filter>Header Files\pipeline\graph</Filter>
+    </ClInclude>
+    <ClInclude Include="sfm\include\sfm\pipeline\graph\IncrementalTraversal.h">
+      <Filter>Header Files\pipeline\graph</Filter>
+    </ClInclude>
+    <ClInclude Include="sfm\include\sfm\pipeline\graph\ITraversalStrategy.h">
+      <Filter>Header Files\pipeline\graph</Filter>
+    </ClInclude>
+    <ClInclude Include="sfm\include\sfm\pipeline\graph\MaximumSpanningTreeTraversal.h">
+      <Filter>Header Files\pipeline\graph</Filter>
+    </ClInclude>
+    <ClInclude Include="sfm\include\sfm\pipeline\graph\ReconstructionState.h">
+      <Filter>Header Files\pipeline\graph</Filter>
+    </ClInclude>
+    <ClInclude Include="sfm\include\sfm\pipeline\graph\SequenceTraversal.h">
+      <Filter>Header Files\pipeline\graph</Filter>
+    </ClInclude>
+    <ClInclude Include="sfm\include\sfm\pipeline\graph\ViewGraph.h">
+      <Filter>Header Files\pipeline\graph</Filter>
+    </ClInclude>
+  </ItemGroup>
+</Project>

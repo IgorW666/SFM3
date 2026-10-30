@@ -1,4 +1,4 @@
-﻿<?xml version="1.0" encoding="utf-8"?>
+<?xml version="1.0" encoding="utf-8"?>
 <Project DefaultTargets="Build" ToolsVersion="17.0" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
   <ItemGroup Label="ProjectConfigurations">
     <ProjectConfiguration Include="Debug|x64">
@@ -11,7 +11,7 @@
     </ProjectConfiguration>
   </ItemGroup>
   <PropertyGroup Label="Globals">
-    <ProjectGuid>{3A418210-9BD6-435E-B4D3-3355F76C200C}</ProjectGuid>
+    <ProjectGuid>{53BC3969-6A0D-4629-B0D4-60285FA29C52}</ProjectGuid>
     <Keyword>QtVS_v304</Keyword>
     <WindowsTargetPlatformVersion Condition="'$(Configuration)|$(Platform)' == 'Debug|x64'">10.0</WindowsTargetPlatformVersion>
     <WindowsTargetPlatformVersion Condition="'$(Configuration)|$(Platform)' == 'Release|x64'">10.0</WindowsTargetPlatformVersion>
@@ -36,21 +36,19 @@
     <Import Project="$(QtMsBuild)\qt_defaults.props" />
   </ImportGroup>
   <PropertyGroup Condition="'$(Configuration)|$(Platform)' == 'Debug|x64'" Label="QtSettings">
-    <QtInstall>6.8.3_msvc2022_64</QtInstall>
-    <QtModules>core;gui;widgets</QtModules>
+    <QtInstall>msvc2022_64</QtInstall>
+    <QtModules>core;widgets;concurrent</QtModules>
     <QtBuildConfig>debug</QtBuildConfig>
   </PropertyGroup>
   <PropertyGroup Condition="'$(Configuration)|$(Platform)' == 'Release|x64'" Label="QtSettings">
-    <QtInstall>6.8.3_msvc2022_64</QtInstall>
-    <QtModules>core;gui;widgets</QtModules>
+    <QtInstall>msvc2022_64</QtInstall>
+    <QtModules>core;widgets;concurrent</QtModules>
     <QtBuildConfig>release</QtBuildConfig>
   </PropertyGroup>
   <Target Name="QtMsBuildNotFound" BeforeTargets="CustomBuild;ClCompile" Condition="!Exists('$(QtMsBuild)\qt.targets') or !Exists('$(QtMsBuild)\qt.props')">
     <Message Importance="High" Text="QtMsBuild: could not locate qt.targets, qt.props; project may not build correctly." />
   </Target>
-  <ImportGroup Label="ExtensionSettings">
-    <Import Project="$(VCTargetsPath)\BuildCustomizations\CUDA 11.8.props" />
-  </ImportGroup>
+  <ImportGroup Label="ExtensionSettings" />
   <ImportGroup Label="Shared" />
   <ImportGroup Label="PropertySheets" Condition="'$(Configuration)|$(Platform)' == 'Debug|x64'">
     <Import Project="$(UserRootDir)\Microsoft.Cpp.$(Platform).user.props" Condition="exists('$(UserRootDir)\Microsoft.Cpp.$(Platform).user.props')" Label="LocalAppDataPlatform" />
@@ -67,21 +65,19 @@
   </PropertyGroup>
   <ItemDefinitionGroup Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">
     <ClCompile>
-      <LanguageStandard>stdcpp17</LanguageStandard>
       <AdditionalIncludeDirectories>$(ProjectDir)sfm\include\;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
+      <LanguageStandard>stdcpp17</LanguageStandard>
     </ClCompile>
   </ItemDefinitionGroup>
   <ItemDefinitionGroup Condition="'$(Configuration)|$(Platform)'=='Release|x64'">
     <ClCompile>
-      <LanguageStandard>stdcpp17</LanguageStandard>
       <AdditionalIncludeDirectories>$(ProjectDir)sfm\include\;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
+      <LanguageStandard>stdcpp17</LanguageStandard>
     </ClCompile>
   </ItemDefinitionGroup>
   <ItemDefinitionGroup Condition="'$(Configuration)|$(Platform)' == 'Debug|x64'" Label="Configuration">
     <ClCompile>
       <MultiProcessorCompilation>true</MultiProcessorCompilation>
-      <PrecompiledHeader>Use</PrecompiledHeader>
-      <PrecompiledHeaderFile>stdafx.h</PrecompiledHeaderFile>
       <WarningLevel>Level3</WarningLevel>
       <SDLCheck>true</SDLCheck>
       <ConformanceMode>true</ConformanceMode>
@@ -90,15 +86,10 @@
       <SubSystem>Console</SubSystem>
       <GenerateDebugInformation>true</GenerateDebugInformation>
     </Link>
-    <QtMoc>
-      <PrependInclude>stdafx.h;%(PrependInclude)</PrependInclude>
-    </QtMoc>
   </ItemDefinitionGroup>
   <ItemDefinitionGroup Condition="'$(Configuration)|$(Platform)' == 'Release|x64'" Label="Configuration">
     <ClCompile>
       <MultiProcessorCompilation>true</MultiProcessorCompilation>
-      <PrecompiledHeader>Use</PrecompiledHeader>
-      <PrecompiledHeaderFile>stdafx.h</PrecompiledHeaderFile>
       <WarningLevel>Level3</WarningLevel>
       <SDLCheck>true</SDLCheck>
       <ConformanceMode>true</ConformanceMode>
@@ -111,51 +102,10 @@
       <EnableCOMDATFolding>true</EnableCOMDATFolding>
       <OptimizeReferences>true</OptimizeReferences>
     </Link>
-    <QtMoc>
-      <PrependInclude>stdafx.h;%(PrependInclude)</PrependInclude>
-    </QtMoc>
   </ItemDefinitionGroup>
   <ItemGroup>
-    <QtRcc Include="SFM3.qrc" />
-    <QtUic Include="SFM3.ui" />
-    <QtMoc Include="SFM3.h" />
-    <ClCompile Include="SFM3.cpp" />
     <ClCompile Include="main.cpp" />
-    <None Include="SFM3.ico" />
-    <ResourceCompile Include="SFM3.rc" />
-    <QtMoc Include="sfm\gui\ImagesTab.h" />
-    <QtMoc Include="sfm\gui\FeatureMatchingTab.h" />
-    <QtMoc Include="sfm\gui\FeaturesTab.h" />
-    <QtMoc Include="sfm\gui\ImageMatchingTab.h" />
-    <QtMoc Include="sfm\gui\SparseReconstructionTab.h" />
-    <ClInclude Include="sfm\include\sfm\algorithm\FeatureExtractor.h" />
-    <ClInclude Include="sfm\include\sfm\algorithm\ImageLoader.h" />
-    <ClInclude Include="sfm\include\sfm\algorithm\ImageLoaderCV.h" />
-    <ClInclude Include="sfm\include\sfm\algorithm\ImageLoaderQT.h" />
-    <ClInclude Include="sfm\include\sfm\algorithm\SiftFeatureExtractor.h" />
-    <ClInclude Include="sfm\include\sfm\app\SfmApp.h" />
-    <ClInclude Include="sfm\include\sfm\data\Camera.h" />
-    <ClInclude Include="sfm\include\sfm\data\FeatureSet.h" />
-    <ClInclude Include="sfm\include\sfm\data\Image.h" />
-    <ClInclude Include="sfm\include\sfm\data\Landmark.h" />
-    <ClInclude Include="sfm\include\sfm\data\Types.h" />
-    <ClInclude Include="sfm\include\sfm\data\View.h" />
-    <ClInclude Include="sfm\include\sfm\pipeline\FeatureExtractionNode.h" />
-    <ClInclude Include="sfm\include\sfm\pipeline\graph\BFSTraversal.h" />
-    <ClInclude Include="sfm\include\sfm\pipeline\graph\DFSTraversal.h" />
-    <ClInclude Include="sfm\include\sfm\pipeline\graph\IncrementalTraversal.h" />
-    <ClInclude Include="sfm\include\sfm\pipeline\graph\ITraversalStrategy.h" />
-    <ClInclude Include="sfm\include\sfm\pipeline\graph\MaximumSpanningTreeTraversal.h" />
-    <ClInclude Include="sfm\include\sfm\pipeline\graph\ReconstructionState.h" />
-    <ClInclude Include="sfm\include\sfm\pipeline\graph\SequenceTraversal.h" />
-    <ClInclude Include="sfm\include\sfm\pipeline\graph\ViewGraph.h" />
-    <ClInclude Include="sfm\include\sfm\pipeline\ImageMatchingNode.h" />
-    <ClInclude Include="sfm\include\sfm\pipeline\LoadImagesNode.h" />
-    <ClInclude Include="sfm\include\sfm\pipeline\PipelineContext.h" />
-    <ClInclude Include="sfm\include\sfm\pipeline\PipelineNode.h" />
-    <ClInclude Include="sfm\include\sfm\pipeline\SequentialReconstructionNode.h" />
-    <ClInclude Include="sfm\include\sfm\project\Project.h" />
-    <ClInclude Include="stdafx.h" />
+    <ClCompile Include="SFM3.cpp" />
     <ClCompile Include="sfm\gui\FeatureMatchingTab.cpp" />
     <ClCompile Include="sfm\gui\FeaturesTab.cpp" />
     <ClCompile Include="sfm\gui\ImageMatchingTab.cpp" />
@@ -170,24 +120,48 @@
     <ClCompile Include="sfm\src\sfm\pipeline\ImageMatchingNode.cpp" />
     <ClCompile Include="sfm\src\sfm\pipeline\LoadImagesNode.cpp" />
     <ClCompile Include="sfm\src\sfm\pipeline\PipelineContext.cpp" />
-    <ClCompile Include="sfm\src\sfm\pipeline\SequentialReconstructionNode.cpp" />
-    <ClCompile Include="stdafx.cpp">
-      <PrecompiledHeader Condition="'$(Configuration)|$(Platform)' == 'Debug|x64'">Create</PrecompiledHeader>
-      <PrecompiledHeader Condition="'$(Configuration)|$(Platform)' == 'Release|x64'">Create</PrecompiledHeader>
-    </ClCompile>
   </ItemGroup>
   <ItemGroup>
-    <Text Include="AppMap.txt">
-      <ExcludedFromBuild Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">true</ExcludedFromBuild>
-      <ExcludedFromBuild Condition="'$(Configuration)|$(Platform)'=='Release|x64'">true</ExcludedFromBuild>
-    </Text>
-    <Text Include="AppMapExtract.txt" />
+    <QtMoc Include="SFM3.h" />
+  </ItemGroup>
+  <ItemGroup>
+    <ClInclude Include="sfm\include\sfm\pipeline\FeatureExtractionNode.h" />
+    <ClInclude Include="sfm\include\sfm\pipeline\graph\BFSTraversal.h" />
+    <ClInclude Include="sfm\include\sfm\pipeline\graph\DFSTraversal.h" />
+    <ClInclude Include="sfm\include\sfm\pipeline\graph\IncrementalTraversal.h" />
+    <ClInclude Include="sfm\include\sfm\pipeline\graph\ITraversalStrategy.h" />
+    <ClInclude Include="sfm\include\sfm\pipeline\graph\MaximumSpanningTreeTraversal.h" />
+    <ClInclude Include="sfm\include\sfm\pipeline\graph\ReconstructionState.h" />
+    <ClInclude Include="sfm\include\sfm\pipeline\graph\SequenceTraversal.h" />
+    <ClInclude Include="sfm\include\sfm\pipeline\graph\ViewGraph.h" />
+    <ClInclude Include="sfm\include\sfm\pipeline\ImageMatchingNode.h" />
+    <ClInclude Include="sfm\include\sfm\pipeline\LoadImagesNode.h" />
+    <ClInclude Include="sfm\include\sfm\pipeline\PipelineContext.h" />
+    <ClInclude Include="sfm\include\sfm\pipeline\PipelineNode.h" />
+    <ClInclude Include="sfm\include\sfm\project\Project.h" />
+    <QtMoc Include="sfm\gui\SparseReconstructionTab.h" />
+    <QtMoc Include="sfm\gui\ImagesTab.h" />
+    <QtMoc Include="sfm\gui\ImageMatchingTab.h" />
+    <QtMoc Include="sfm\gui\FeaturesTab.h" />
+    <QtMoc Include="sfm\gui\FeatureMatchingTab.h" />
+    <ClInclude Include="sfm\include\sfm\algorithm\FeatureExtractor.h" />
+    <ClInclude Include="sfm\include\sfm\algorithm\ImageLoader.h" />
+    <ClInclude Include="sfm\include\sfm\algorithm\ImageLoaderCV.h" />
+    <ClInclude Include="sfm\include\sfm\algorithm\ImageLoaderQT.h" />
+    <ClInclude Include="sfm\include\sfm\algorithm\SiftFeatureExtractor.h" />
+    <ClInclude Include="sfm\include\sfm\app\SfmApp.h" />
+    <ClInclude Include="sfm\include\sfm\data\Camera.h" />
+    <ClInclude Include="sfm\include\sfm\data\Data.h" />
+    <ClInclude Include="sfm\include\sfm\data\FeatureSet.h" />
+    <ClInclude Include="sfm\include\sfm\data\Image.h" />
+    <ClInclude Include="sfm\include\sfm\data\Landmark.h" />
+    <ClInclude Include="sfm\include\sfm\data\Types.h" />
+    <ClInclude Include="sfm\include\sfm\data\View.h" />
   </ItemGroup>
   <Import Project="$(VCTargetsPath)\Microsoft.Cpp.targets" />
   <ImportGroup Condition="Exists('$(QtMsBuild)\qt.targets')">
     <Import Project="$(QtMsBuild)\qt.targets" />
   </ImportGroup>
   <ImportGroup Label="ExtensionTargets">
-    <Import Project="$(VCTargetsPath)\BuildCustomizations\CUDA 11.8.targets" />
   </ImportGroup>
 </Project>

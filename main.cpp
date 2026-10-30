@@ -1,4 +1,4 @@
-#include "stdafx.h"
+//#include "stdafx.h"
 #include "SFM3.h"
 #include <QtWidgets/QApplication>
 
@@ -13,8 +13,8 @@
 // - masking via u2net (cv::dnn cpu)
 // - QTCore for thread menagement and event loop
 
-int main(int argc, char *argv[])
-{    
+int main(int argc, char* argv[])
+{
     // pipeline call
     // sfm::pipeline::PipelineContext context;
     // sfm::pipeline::LoadImagesNode loadImages("D:/DANE/DATASETY/crazyhorse");
@@ -32,6 +32,6 @@ int main(int argc, char *argv[])
         SFM3 window(sfmApp);
         window.show();
         return app.exec();
-    }    
+    }
 }
 

@@ -2,7 +2,7 @@
 
 #include <QWidget>
 #include <QList>
-#include <QUrl>
+#include <QUrl> // ??
 
 #include <vector>
 #include <filesystem>
@@ -25,6 +25,8 @@ public:
 private slots:
     void OnImportClicked();
     void OnImageSelectionChanged();
+	void OnRemoveClicked();
+	void OnMaskClicked();    
 
 private:
     void RefreshImageList();
@@ -41,7 +43,7 @@ private:
     QPushButton* m_importButton{};
     QPushButton* m_removeButton{};
     QPushButton* m_maskButton{};
-    QPushButton* m_exportButton{};
+    //QPushButton* m_exportButton{};
 
     QVBoxLayout* m_mainLayout{};
     QHBoxLayout* m_contentLayout{};

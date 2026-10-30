@@ -1,4 +1,4 @@
-#include "stdafx.h" // get rid of this ancient thing
+//#include "stdafx.h" // get rid of this ancient thing
 
 #include <sfm/app/SfmApp.h>
 

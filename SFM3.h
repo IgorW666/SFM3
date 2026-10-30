@@ -1,5 +1,7 @@
 #pragma once
 
+// this should actuall be called mainwindow
+
 #include <QtWidgets/QMainWindow>
 #include <sfm/app/SfmApp.h>
 

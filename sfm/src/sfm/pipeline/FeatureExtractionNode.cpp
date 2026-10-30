@@ -1,4 +1,4 @@
-#include "stdafx.h"
+//#include "stdafx.h"
 
 #include <sfm/pipeline/FeatureExtractionNode.h>
 #include <sfm/pipeline/PipelineContext.h>

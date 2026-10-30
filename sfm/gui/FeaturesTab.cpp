@@ -1,9 +1,13 @@
-#include "stdafx.h"
+//#include "stdafx.h"
 
 #include <sfm/gui/FeaturesTab.h>
 
-#include <QPushButton>
-#include <QVBoxLayout>
+//#include <QPushButton>
+//#include <QVBoxLayout>
+//#include <QLabel>
+//#include <QListWidget>
+//#include <QHBoxLayout>
+//#include <QComboBox>
 
 FeaturesTab::FeaturesTab(sfm::app::SfMApplication& app, QWidget* parent) : 
 	m_application(app),

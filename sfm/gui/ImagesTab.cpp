@@ -1,4 +1,4 @@
-#include "stdafx.h"
+//#include "stdafx.h"
 
 #include <sfm/gui/ImagesTab.h>
 
@@ -19,22 +19,19 @@
 #include <algorithm>
 #include <cctype>
 #include <unordered_set>
+#include <iostream>
 
 ImagesTab::ImagesTab(sfm::app::SfMApplication& app, QWidget* parent) :
     QWidget(parent),
     m_application(app)
 {
-    // Main vertical layout
     m_mainLayout = new QVBoxLayout(this);
 
-    // Upper area
     m_contentLayout = new QHBoxLayout();
 
-    // Image list
     m_imageList = new QListWidget();
     m_imageList->setMinimumWidth(200);
 
-    // Preview area
     m_previewLabel = new QLabel("Image Preview");
     m_previewLabel->setAlignment(Qt::AlignCenter);
     m_previewLabel->setMinimumSize(400, 300);
@@ -43,24 +40,21 @@ ImagesTab::ImagesTab(sfm::app::SfMApplication& app, QWidget* parent) :
     m_contentLayout->addWidget(m_imageList);
     m_contentLayout->addWidget(m_previewLabel, 1); // stretch factor
 
-    // Button row
     m_buttonLayout = new QHBoxLayout();
     m_importButton = new QPushButton("Import");
     m_removeButton = new QPushButton("Remove");
     m_maskButton = new QPushButton("Mask");
-    m_exportButton = new QPushButton("Export");
+    //m_exportButton = new QPushButton("Export");
 
     m_buttonLayout->addWidget(m_importButton);
     m_buttonLayout->addWidget(m_removeButton);
     m_buttonLayout->addWidget(m_maskButton);
-    m_buttonLayout->addWidget(m_exportButton);
+    //m_buttonLayout->addWidget(m_exportButton);
     m_buttonLayout->addStretch();
 
-    // Assemble everything
     m_mainLayout->addLayout(m_contentLayout);
     m_mainLayout->addLayout(m_buttonLayout);
 
-    // Connect signals
     connect(m_importButton, &QPushButton::clicked, this, &ImagesTab::OnImportClicked);
     connect(m_imageList, &QListWidget::currentRowChanged, this, &ImagesTab::OnImageSelectionChanged);
 
@@ -112,8 +106,7 @@ void ImagesTab::OnImageSelectionChanged()
         return;
     }
 
-    const QString imagePath =
-        QString::fromStdString(it->second.path);
+    const QString imagePath = QString::fromStdString(it->second.path);
 
     QPixmap pixmap(imagePath);
 
@@ -129,6 +122,16 @@ void ImagesTab::OnImageSelectionChanged()
             m_previewLabel->size(),
             Qt::KeepAspectRatio,
             Qt::SmoothTransformation));
+}
+
+void ImagesTab::OnRemoveClicked()
+{
+	std::cout << "Remove button clicked. Functionality not implemented yet." << std::endl;
+}
+
+void ImagesTab::OnMaskClicked()
+{
+	std::cout << "Mask button clicked. Functionality not implemented yet." << std::endl;
 }
 
 void ImagesTab::RefreshImageList()
@@ -229,8 +232,7 @@ std::vector<std::filesystem::path> ImagesTab::CollectImages(const QList<QUrl>& u
         else if (info.isFile())
         {
             const auto p = std::filesystem::path(info.filePath().toStdString());
-            if (IsSupportedImage(p))
-                images.push_back(p);
+            if (IsSupportedImage(p)) images.push_back(p);
         }
     }
 

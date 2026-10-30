@@ -1,9 +1,9 @@
 ﻿
 Microsoft Visual Studio Solution File, Format Version 12.00
 # Visual Studio Version 17
-VisualStudioVersion = 17.14.37328.6 d17.14
+VisualStudioVersion = 17.14.37824.6 d17.14
 MinimumVisualStudioVersion = 10.0.40219.1
-Project("{8BC9CEB8-8B4A-11D0-8D11-00A0C91BC942}") = "SFM3", "SFM3.vcxproj", "{3A418210-9BD6-435E-B4D3-3355F76C200C}"
+Project("{8BC9CEB8-8B4A-11D0-8D11-00A0C91BC942}") = "SFM3_cpu", "SFM3_cpu.vcxproj", "{53BC3969-6A0D-4629-B0D4-60285FA29C52}"
 EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
@@ -11,15 +11,15 @@ Global
 		Release|x64 = Release|x64
 	EndGlobalSection
 	GlobalSection(ProjectConfigurationPlatforms) = postSolution
-		{3A418210-9BD6-435E-B4D3-3355F76C200C}.Debug|x64.ActiveCfg = Debug|x64
-		{3A418210-9BD6-435E-B4D3-3355F76C200C}.Debug|x64.Build.0 = Debug|x64
-		{3A418210-9BD6-435E-B4D3-3355F76C200C}.Release|x64.ActiveCfg = Release|x64
-		{3A418210-9BD6-435E-B4D3-3355F76C200C}.Release|x64.Build.0 = Release|x64
+		{53BC3969-6A0D-4629-B0D4-60285FA29C52}.Debug|x64.ActiveCfg = Debug|x64
+		{53BC3969-6A0D-4629-B0D4-60285FA29C52}.Debug|x64.Build.0 = Debug|x64
+		{53BC3969-6A0D-4629-B0D4-60285FA29C52}.Release|x64.ActiveCfg = Release|x64
+		{53BC3969-6A0D-4629-B0D4-60285FA29C52}.Release|x64.Build.0 = Release|x64
 	EndGlobalSection
 	GlobalSection(SolutionProperties) = preSolution
 		HideSolutionNode = FALSE
 	EndGlobalSection
 	GlobalSection(ExtensibilityGlobals) = postSolution
-		SolutionGuid = {01D8B912-892A-4A79-941A-9C7E82695FD6}
+		SolutionGuid = {E6167805-CE8E-4B95-B276-DFBE0BCBF445}
 	EndGlobalSection
 EndGlobal

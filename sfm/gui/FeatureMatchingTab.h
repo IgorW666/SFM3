@@ -1,6 +1,7 @@
 #pragma once
 
 #include <QWidget>
+//#include <QtWidgets/qwidget.h>
 
 #include <sfm/app/SfmApp.h>
 

@@ -1,6 +1,12 @@
 #pragma once
 
 #include <QWidget>
+#include <QComboBox>
+#include <QPushButton>
+#include <QVBoxLayout>
+#include <QLabel>
+#include <QListWidget>
+#include <QHBoxLayout>
 
 #include <sfm/app/SfmApp.h>
 
@@ -20,19 +26,15 @@ private slots:
 private:
     sfm::app::SfMApplication& m_application;
 
-    // Regions (important)
     QWidget* m_sidebar = nullptr;
     QWidget* m_displayArea = nullptr;
     QWidget* m_bottomPanel = nullptr;
 
-    // Sidebar controls
     QComboBox* m_descTypeComboBox = nullptr;
     QComboBox* m_featDensityComboBox = nullptr;
 	QComboBox* m_imageFilterComboBox = nullptr;
 
-    // Display
     QListWidget* m_viewList = nullptr;
 
-    // Bottom controls
     QPushButton* m_extractFeaturesButton = nullptr;
 };

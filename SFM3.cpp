@@ -1,4 +1,4 @@
-#include "stdafx.h"
+//#include "stdafx.h"
 #include "SFM3.h"
 
 #include <QTabWidget>
@@ -26,5 +26,5 @@ SFM3::SFM3(sfm::app::SfMApplication& app , QWidget* parent)
 
     setCentralWidget(m_tabs);
 
-    resize(1600, 900);
+    resize(900, 600);
 }

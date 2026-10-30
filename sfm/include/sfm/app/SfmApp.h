@@ -1,7 +1,7 @@
 #pragma once
 
 #include <string>
-
+#include <filesystem>
 #include <sfm/pipeline/PipelineContext.h> // also brings in sfm/project/Project.h
 
 namespace sfm::app {
