@@ -36,11 +36,11 @@ struct ViewNode
 class ViewGraph
 {
 public:
-
     const ViewNode& GetNode(ViewId id) const;
     ViewNode& GetNode(ViewId id);
 
     const std::vector<ViewNode>& GetNodes() const;
+    std::vector<ViewNode>& GetNodes();
 
     void AddNode(ViewId id);
 
@@ -51,6 +51,5 @@ public:
         float score);
 
 private:
-
     std::vector<ViewNode> m_nodes;
 };

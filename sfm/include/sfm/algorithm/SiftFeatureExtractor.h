@@ -5,6 +5,7 @@
 
 namespace sfm::algorithm
 {
+    /*
     struct PopsiftTransform // to chyba bedzie do zmiany
     {
         double scale = 1.0;
@@ -21,14 +22,11 @@ namespace sfm::algorithm
         HI,
         DEF
     };
+    */
 
-
-    class SiftFeatureExtractor
-        : public FeatureExtractor
+    class SiftFeatureExtractor : public FeatureExtractor
     {
     public:
-
-        data::FeatureSet Extract(
-            const cv::Mat& image) override;
+        data::FeatureSet Extract(const cv::Mat& image) override;
     };
 }

@@ -5,9 +5,12 @@
 #include <sfm/pipeline/PipelineContext.h> // needed to construct m_context
 #include <sfm/pipeline/LoadImagesNode.h> // needed for ImportImages implementation
 #include <sfm/pipeline/FeatureExtractionNode.h> // needed for ExtractFeatures implementation
+#include <sfm/pipeline/SparseReconstructionNode.h>
 
 #include <sfm/algorithm/ImageLoaderCV.h>
 #include <sfm/algorithm/SiftFeatureExtractor.h>
+//#include <sfm/algorithm/FeatureMatcher.h>
+#include <sfm/algorithm/FeatureMatcherSIFTCpu.h>
 
 sfm::app::SfMApplication::SfMApplication() :
     m_project()
@@ -49,5 +52,9 @@ void sfm::app::SfMApplication::MatchImages()
 
 void sfm::app::SfMApplication::SparseReconstruction()
 {
-	// only sequential alignment for now, no matching
+	sfm::algorithm::FeatureMatchingParams params;
+    auto matcher = algorithm::FeatureMatcherSIFTCpu(params);
+    auto node = pipeline::SparseReconstructionNode(matcher);    
+    node.Execute(m_context);
+	// only sequential alignment for now, no image matching
 }

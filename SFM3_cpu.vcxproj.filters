@@ -57,6 +57,9 @@
     <Filter Include="Source Files\gui">
       <UniqueIdentifier>{092ead9a-ef6f-4853-8f74-7c1f539e78ca}</UniqueIdentifier>
     </Filter>
+    <Filter Include="Source Files\pipeline\graph">
+      <UniqueIdentifier>{62fe4b10-427a-48bc-977a-e0a43b01ace4}</UniqueIdentifier>
+    </Filter>
   </ItemGroup>
   <ItemGroup>
     <ClCompile Include="main.cpp">
@@ -106,6 +109,15 @@
     </ClCompile>
     <ClCompile Include="sfm\gui\SparseReconstructionTab.cpp">
       <Filter>Source Files\gui</Filter>
+    </ClCompile>
+    <ClCompile Include="sfm\src\sfm\pipeline\SparseReconstructionNode.cpp">
+      <Filter>Source Files\pipeline</Filter>
+    </ClCompile>
+    <ClCompile Include="sfm\src\sfm\pipeline\graph\ViewGraph.cpp">
+      <Filter>Source Files\pipeline\graph</Filter>
+    </ClCompile>
+    <ClCompile Include="sfm\src\sfm\algorithm\FeatureMatcherSIFTCpu.cpp">
+      <Filter>Source Files\algorithm</Filter>
     </ClCompile>
   </ItemGroup>
   <ItemGroup>
@@ -209,6 +221,18 @@
     </ClInclude>
     <ClInclude Include="sfm\include\sfm\pipeline\graph\ViewGraph.h">
       <Filter>Header Files\pipeline\graph</Filter>
+    </ClInclude>
+    <ClInclude Include="sfm\include\sfm\pipeline\SparseReconstructionNode.h">
+      <Filter>Header Files\pipeline</Filter>
+    </ClInclude>
+    <ClInclude Include="sfm\include\sfm\algorithm\FeatureMatcher.h">
+      <Filter>Header Files\algorithm</Filter>
+    </ClInclude>
+    <ClInclude Include="sfm\include\sfm\algorithm\FeatureMatcherSIFTCpu.h">
+      <Filter>Header Files\algorithm</Filter>
+    </ClInclude>
+    <ClInclude Include="sfm\include\sfm\data\Observation.h">
+      <Filter>Header Files\data</Filter>
     </ClInclude>
   </ItemGroup>
 </Project>

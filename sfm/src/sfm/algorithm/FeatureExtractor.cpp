@@ -1,15 +1,12 @@
 #pragma once
 
-//#include "stdafx.h"
-
 #include <sfm/algorithm/FeatureExtractor.h>
 
 namespace sfm::algorithm
 {
     class SiftFeatureExtractor : public FeatureExtractor
     {
-    public:
-
+    public:        
         data::FeatureSet Extract(const cv::Mat& image) override;
     };
 }

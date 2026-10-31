@@ -7,6 +7,10 @@
 #include <QComboBox>
 #include <QLabel>
 
+void SparseReconstructionTab::onReconstructButtonClicked() {
+	m_application.SparseReconstruction();
+}
+
 SparseReconstructionTab::SparseReconstructionTab(sfm::app::SfMApplication& app, QWidget* parent) :
 	m_application(app),
 	QWidget(parent)
@@ -22,10 +26,12 @@ SparseReconstructionTab::SparseReconstructionTab(sfm::app::SfMApplication& app, 
 
 	auto* matchTypeLabel = new QLabel("Select Matching Type:", this);
 
-	auto* reconstructButton = new QPushButton("Sparse Reconstruction");
+	m_sparseReconstructionButton = new QPushButton("Sparse Reconstruction");
 
 	layout->addWidget(matchTypeLabel);
 	layout->addWidget(matchTypeComboBox);
 	layout->addStretch();
-	layout->addWidget(reconstructButton);	
+	layout->addWidget(m_sparseReconstructionButton);
+
+	connect(m_sparseReconstructionButton, &QPushButton::clicked, this, &SparseReconstructionTab::onReconstructButtonClicked);
 }
