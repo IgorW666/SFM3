@@ -16,6 +16,7 @@ namespace sfm::algorithm
         DEF
     };
 
+	// this is still not passed to the extractor !!!
     struct FeatureExtractorParams {
         FeatureDensity density = FeatureDensity::DEF;
     };

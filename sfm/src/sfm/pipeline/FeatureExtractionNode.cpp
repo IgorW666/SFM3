@@ -35,6 +35,10 @@ namespace sfm::pipeline
             }
 
             project.features[id] = extractor_.Extract(img);
+
+			// make sure this really belongs here, maybe it should be in LoadImagesNode
+			project.images[id].width = img.cols;
+			project.images[id].height = img.rows;
         }
     }
 
