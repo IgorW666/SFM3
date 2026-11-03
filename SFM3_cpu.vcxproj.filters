@@ -234,5 +234,8 @@
     <ClInclude Include="sfm\include\sfm\data\Observation.h">
       <Filter>Header Files\data</Filter>
     </ClInclude>
+    <ClInclude Include="sfm\include\sfm\algorithm\Timer.h">
+      <Filter>Header Files\algorithm</Filter>
+    </ClInclude>
   </ItemGroup>
 </Project>

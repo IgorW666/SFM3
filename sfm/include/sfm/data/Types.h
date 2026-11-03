@@ -3,8 +3,7 @@
 #include <cstdint>
 
 namespace sfm::data
-{
-    // those 3 actually reference the same thing
+{    
     using ImageId = uint32_t;
     using CameraId = uint32_t;
     using ViewId = uint32_t;

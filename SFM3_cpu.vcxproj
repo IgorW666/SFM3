@@ -67,12 +67,14 @@
     <ClCompile>
       <AdditionalIncludeDirectories>$(ProjectDir)sfm\include\;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
       <LanguageStandard>stdcpp17</LanguageStandard>
+      <OpenMPSupport>true</OpenMPSupport>
     </ClCompile>
   </ItemDefinitionGroup>
   <ItemDefinitionGroup Condition="'$(Configuration)|$(Platform)'=='Release|x64'">
     <ClCompile>
       <AdditionalIncludeDirectories>$(ProjectDir)sfm\include\;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
       <LanguageStandard>stdcpp17</LanguageStandard>
+      <OpenMPSupport>true</OpenMPSupport>
     </ClCompile>
   </ItemDefinitionGroup>
   <ItemDefinitionGroup Condition="'$(Configuration)|$(Platform)' == 'Debug|x64'" Label="Configuration">
@@ -128,8 +130,10 @@
     <QtMoc Include="SFM3.h" />
   </ItemGroup>
   <ItemGroup>
+    <QtMoc Include="sfm\gui\SparseReconstructionTab.h" />
     <ClInclude Include="sfm\include\sfm\algorithm\FeatureMatcher.h" />
     <ClInclude Include="sfm\include\sfm\algorithm\FeatureMatcherSIFTCpu.h" />
+    <ClInclude Include="sfm\include\sfm\algorithm\Timer.h" />
     <ClInclude Include="sfm\include\sfm\data\Observation.h" />
     <ClInclude Include="sfm\include\sfm\pipeline\FeatureExtractionNode.h" />
     <ClInclude Include="sfm\include\sfm\pipeline\graph\BFSTraversal.h" />
@@ -146,7 +150,6 @@
     <ClInclude Include="sfm\include\sfm\pipeline\PipelineNode.h" />
     <ClInclude Include="sfm\include\sfm\pipeline\SparseReconstructionNode.h" />
     <ClInclude Include="sfm\include\sfm\project\Project.h" />
-    <QtMoc Include="sfm\gui\SparseReconstructionTab.h" />
     <QtMoc Include="sfm\gui\ImagesTab.h" />
     <QtMoc Include="sfm\gui\ImageMatchingTab.h" />
     <QtMoc Include="sfm\gui\FeaturesTab.h" />
