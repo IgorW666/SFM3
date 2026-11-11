@@ -97,8 +97,7 @@ namespace sfm::pipeline
         const sfm::data::ViewId& v0,
         const sfm::data::ViewId& v1,
         const std::vector<cv::DMatch> matches,
-        sfm::project::Project& project,
-        std::vector<cv::Point3d>& inOutP3D) {
+        sfm::project::Project& project) {
 
         // no first pair = no reconstruction... also 5 is a little risky
         if (matches.size() < 5) {
@@ -155,6 +154,11 @@ namespace sfm::pipeline
         cv::Mat outputp4d;
         cv::triangulatePoints(P1, P2, p2d1, p2d2, outputp4d);
 
+        uint32_t lmId = 0;
+
+        std::vector<uint8_t> fromLandmarks(project.features[v0].keypoints.size(), 0);
+        std::vector<uint8_t> toLandmarks(project.features[v1].keypoints.size(), 0);
+
         for (size_t i = 0; i < matches.size(); ++i)
         {
             const double w = outputp4d.at<float>(3, i); // implicit
@@ -162,14 +166,60 @@ namespace sfm::pipeline
             if (std::abs(w) < 1e-10) continue;
             if (inlierMask.at<uchar>(i) == 0) continue;
 
-            cv::Point3d p3d;
+            auto& match = matches[i];
 
-            p3d.x = outputp4d.at<float>(0, i) / w;
-            p3d.y = outputp4d.at<float>(1, i) / w;
-            p3d.z = outputp4d.at<float>(2, i) / w;
+            sfm::data::Landmark lm;
 
-            inOutP3D.push_back(p3d);
+            lm.xyz[0]= outputp4d.at<float>(0, i) / w;
+            lm.xyz[1]= outputp4d.at<float>(1, i) / w;
+            lm.xyz[2]= outputp4d.at<float>(2, i) / w;
+
+            lm.id = lmId;
+
+            sfm::data::Observation obs0;
+            sfm::data::Observation obs1;
+
+            fromLandmarks[match.queryIdx] = 1;
+            toLandmarks[match.trainIdx] = 1;
+
+            obs0.featureId = static_cast<sfm::data::FeatureId>(match.queryIdx);
+            obs0.viewId = v0;
+
+            obs1.featureId = static_cast<sfm::data::FeatureId>(match.trainIdx);
+            obs1.viewId = v1;
+
+            lm.observations = {obs0, obs1};
+
+            lm.reconstructed = true;
+
+            project.landmarks.insert({lm.id, lm});
+
+            lmId++;
         }        
+
+        for (int i = 0; i < fromLandmarks.size();i++) {
+            if (fromLandmarks[i] == 0) {
+                sfm::data::Landmark lm;
+                sfm::data::Observation obs;
+                obs.featureId = static_cast<sfm::data::FeatureId>(i);
+                obs.viewId = v0;
+                lm.observations.push_back(obs);
+                project.landmarks.insert({ lmId, lm});
+                lmId++;
+            }
+        }
+
+        for (int i = 0; i < toLandmarks.size(); i++) {
+            if (toLandmarks[i] == 0) {
+                sfm::data::Landmark lm;
+                sfm::data::Observation obs;
+                obs.featureId = static_cast<sfm::data::FeatureId>(i);
+                obs.viewId = v1;
+                lm.observations.push_back(obs);
+                project.landmarks.insert({ lmId, lm });
+                lmId++;
+            }
+        }
 
         return true;
     }
@@ -216,20 +266,11 @@ namespace sfm::pipeline
                 matches.push_back(matcher_.Match(registeredFromFeats, toFeats, registeredFromViewId, toViewId));
             }
 
-            if (ctr == 0) {
-
-                std::vector<cv::Point3d> firstPairP3d;
-
-                triangulateFirstPair(fromViewId, toViewId, matches[0], project, firstPairP3d);
-
-                // sort/transfer stuff into landmarks
-
-                bool wait = 1;
-
-
+            if (ctr == 0) {                
+                triangulateFirstPair(fromViewId, toViewId, matches[0], project); // this adds landmarks internally                
             }
             else {
-                mergeView();
+                mergeView(); // this should add landmarks internally  
             }
 
             std::string outputFileName = "dbg\\output_points_" + std::to_string(node.Id) + "_" + std::to_string(edges[0].Target) + ".xyz";
