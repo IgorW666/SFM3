@@ -6,6 +6,8 @@
 #include <sfm/algorithm/FeatureExtractor.h>
 #include <sfm/algorithm/ImageLoader.h>
 
+#include <iostream>
+
 
 namespace sfm::pipeline
 {
@@ -28,13 +30,13 @@ namespace sfm::pipeline
             cv::Mat img = imageLoader_.Load(image.path, loadingParams);
 
             if (img.empty())
-            {
-                // TODO: log warning
-                //std::cout << "Warning !!! FeatureExtractionNode::Execute Loaded image is empty: " << image.path << std::endl;
+            {                
+                std::cout << "Warning !!! FeatureExtractionNode::Execute Loaded image is empty: " << image.path << "\n";
                 continue;
             }
 
             project.features[id] = extractor_.Extract(img);
+            project.features.at(id).imgId = id;
 
 			// make sure this really belongs here, maybe it should be in LoadImagesNode
 			project.images[id].width = img.cols;

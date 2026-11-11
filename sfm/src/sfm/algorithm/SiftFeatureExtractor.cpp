@@ -296,6 +296,8 @@ namespace sfm::algorithm
             result.keypoints,
             result.descriptors);
 
+        std::cout << "SiftFeatureExtractor extracted: " << result.keypoints.size() << " features\n";
+
         return result;
     }
 #endif

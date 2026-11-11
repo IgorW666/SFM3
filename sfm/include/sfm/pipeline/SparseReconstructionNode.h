@@ -1,13 +1,13 @@
 #pragma once
 
-#include "PipelineNode.h"
+#include <unordered_map>
+
+#include "PipelineNode.h" // ?
 #include <sfm/pipeline/graph/ViewGraph.h>
 #include <sfm/algorithm/FeatureMatcher.h>
+#include <sfm/data/Landmark.h>
+#include <sfm/data/View.h>
 
-//namespace sfm::algorithm
-//{    
-	//class FeatureMatcher; // non existing class
-//}
 
 namespace sfm::pipeline
 {
@@ -17,12 +17,15 @@ namespace sfm::pipeline
     public:
 
         explicit SparseReconstructionNode(algorithm::FeatureMatcher& matcher);
-
         void Execute(PipelineContext& context) override;
 
     private:
 
-		algorithm::FeatureMatcher& matcher_; // non existing class
+		algorithm::FeatureMatcher& matcher_; 
 		ViewGraph viewGraph_;
+
+        // NO NO NO !!! views and landmarks are part of the project (context)
+        //std::unordered_map<sfm::data::ViewId, sfm::data::View> views_;
+        //std::unordered_map<sfm::data::LandmarkId, sfm::data::Landmark> landmarks_; 
     };
 }

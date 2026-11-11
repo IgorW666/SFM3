@@ -27,73 +27,219 @@ namespace sfm::pipeline
         return K;
     }
 
-    //save 3d points to xyz file (vector version)
-	static void savePointsToXYZ(const std::string& filename, const std::vector<sfm::data::Landmark>& landmarks)
-    {
-        std::ofstream file(filename);
-        if (!file.is_open()) {
-            std::cerr << "Failed to open file: " << filename << std::endl;
-            return;
-        }
+    static ViewGraph initSequentialRecon(sfm::project::Project& project) {
 
-        for (const auto& landmark : landmarks) {
-            file << landmark.xyz[0] << " " << landmark.xyz[1] << " " << landmark.xyz[2] << "\n";
-        }
+        const double focalRatio = 1.0;
 
-        file.close();
-    }
+        int ctr = 0;
 
-    static void savePointsToXYZ(const std::string& filename, const std::unordered_map<sfm::data::LandmarkId ,sfm::data::Landmark>& landmarks)
-    {
-        std::ofstream file(filename);
-        if (!file.is_open()) {
-            std::cerr << "Failed to open file: " << filename << std::endl;
-            return;
-        }
+        ViewGraph graph;
 
-        for (const auto& landmark : landmarks) {
-            file << landmark.xyz[0] << " " << landmark.xyz[1] << " " << landmark.xyz[2] << "\n";
-        }
+        for (const auto& img : project.images) {
 
-        file.close();
-    }
+            uint32_t id = img.first; // view id = img id = cam id
 
-    void SparseReconstructionNode::Execute(PipelineContext& context)
-    {
-        auto& project = context.Project();
+            sfm::data::View v;
+            sfm::data::Camera c;
 
-		ViewGraph viewGraph;
-        
-		int ctr = 0;
+            // why so many ids? << this may be helpful for later "graph shenanigans"
+            v.id = id; 
+            v.imageId = id;
+            v.cameraId = id;
 
-        // construct a sequential viewgraph to represent pairs
-        for (const auto& [id, image] : project.images)
-        {
-			viewGraph.AddNode(id);
-			viewGraph.AddEdge(id, id+1, 0, 0.0f);
-            ctr++;
-            if (ctr == project.images.size() - 1) break;            
-        }
+            c.id = id;
+            c.distCoeffs = cv::Mat::zeros(5, 1, CV_64FC1);
+            c.K = buildCameraMatrixFromFocalRatio(img.second.width, img.second.height, focalRatio);
+            
+            project.views.insert({ id, v });
+            project.cameras.insert({ id, c });
 
-        for (auto& node : viewGraph.GetNodes())
-        {            
-            auto& fromFeatures = project.features[node.Id];
-			
-            for (auto& edge : node.Neighbors)
-            {                
-                auto& toFeatures = project.features[edge.Target];                
+            {
+                graph.AddNode(id);
 
-                
+                if (ctr != project.images.size() - 1) { // if is not last
+                    graph.AddEdge(id, id + 1, 0, -1.f); // thats ugly and unsafe
+                }                
 
-				std::string outputFileName = "dbg\\output_points_" + std::to_string(node.Id) + "_" + std::to_string(edge.Target) + ".xyz";
-				savePointsToXYZ(outputFileName, landmarks_);          
                 ctr++;
             }
+        }
+
+        return graph;
+    }
+
+    //save 3d points to xyz file (map version)
+    static void savePointsToXYZ(const std::string& filename, const std::unordered_map<sfm::data::LandmarkId ,sfm::data::Landmark>& landmarks)
+    {
+        if (landmarks.empty()) {
+            std::cout << "savePointsToXYZ: landmarks empty\n";
+            return;
+        }
+
+        std::ofstream file(filename);
+        if (!file.is_open()) {
+            std::cerr << "Failed to open file: " << filename << std::endl;
+            return;
+        }
+
+        for (const auto& landmark : landmarks) {
+            if (landmark.second.reconstructed) {
+                file << landmark.second.xyz[0] << " " << landmark.second.xyz[1] << " " << landmark.second.xyz[2] << "\n";
+            }
+        }
+
+        file.close();
+    }
+
+    // zero distortion !!! not sure about the parameters here... 
+    // should triangulateFirstPair() be a method of SparseReconstructionNode ?    
+    static bool triangulateFirstPair(
+        const sfm::data::ViewId& v0,
+        const sfm::data::ViewId& v1,
+        const std::vector<cv::DMatch> matches,
+        sfm::project::Project& project,
+        std::vector<cv::Point3d>& inOutP3D) {
+
+        // no first pair = no reconstruction... also 5 is a little risky
+        if (matches.size() < 5) {
+            std::cout << "Not enough landmarks to compute essential matrix" << std::endl;
+            return false;
+        }
+
+        std::vector<cv::Point2f> p2d1, p2d2; // cv::Keypoint stores cv::Point2f
+
+        p2d1.reserve(matches.size());
+        p2d2.reserve(matches.size());
+
+        for (const auto& m : matches)
+        {
+            data::FeatureId kp1Id = static_cast<data::FeatureId>(m.queryIdx);
+            data::FeatureId kp2Id = static_cast<data::FeatureId>(m.trainIdx);
+            p2d1.push_back(project.features.at(v0).keypoints[kp1Id].pt);
+            p2d2.push_back(project.features.at(v1).keypoints[kp2Id].pt);
+        }
+
+        cv::Mat inlierMask;
+
+        cv::Mat EMat = cv::findEssentialMat(
+            p2d1, p2d2,
+            project.cameras.at(v0).K, project.cameras.at(v0).distCoeffs,
+            project.cameras.at(v1).K, project.cameras.at(v1).distCoeffs,
+            cv::RANSAC, 0.999, 1.0, inlierMask);
+        
+        // no first pair = no reconstruction...
+        if (EMat.empty()) {
+            std::cout << "Essential matrix computation failed for image pair (" << v0 << ", " << v1 << ")\n";
+            return false;
+        }
+
+        cv::Mat outputRelRot, outputRelTrans;
+
+        int inlierCount = cv::recoverPose(
+            p2d1, p2d2,
+            project.cameras.at(v0).K, project.cameras.at(v0).distCoeffs,
+            project.cameras.at(v1).K, project.cameras.at(v1).distCoeffs,
+            EMat, outputRelRot, outputRelTrans,
+            cv::RANSAC, 0.999, 1.0,
+            inlierMask
+        );
+
+        cv::Mat P1 = cv::Mat::eye(3, 4, CV_64F);
+        P1 = project.cameras.at(v0).K * P1;
+
+        cv::Mat P2(3, 4, CV_64F);
+        outputRelRot.copyTo(P2(cv::Rect(0, 0, 3, 3)));
+        outputRelTrans.copyTo(P2(cv::Rect(3, 0, 1, 3)));
+        P2 = project.cameras.at(v1).K * P2;
+
+        cv::Mat outputp4d;
+        cv::triangulatePoints(P1, P2, p2d1, p2d2, outputp4d);
+
+        for (size_t i = 0; i < matches.size(); ++i)
+        {
+            const double w = outputp4d.at<float>(3, i); // implicit
+
+            if (std::abs(w) < 1e-10) continue;
+            if (inlierMask.at<uchar>(i) == 0) continue;
+
+            cv::Point3d p3d;
+
+            p3d.x = outputp4d.at<float>(0, i) / w;
+            p3d.y = outputp4d.at<float>(1, i) / w;
+            p3d.z = outputp4d.at<float>(2, i) / w;
+
+            inOutP3D.push_back(p3d);
+        }        
+
+        return true;
+    }
+
+    void mergeView() {
+
+    }
+
+    // for sequential graph only (for now)
+    void SparseReconstructionNode::Execute(PipelineContext& context)
+    {
+        sfm::project::Project& project = context.Project();
+
+		int ctr = 0;
+
+        viewGraph_ = initSequentialRecon(project);
+
+        ctr = 0;
+
+        for (auto& node : viewGraph_.GetNodes())
+        {            
+            sfm::data::ViewId fromViewId = node.Id;            
+
+            sfm::data::FeatureSet& fromFeats = project.features[node.Id];			
+
+            std::vector<ViewEdge>& edges = node.Neighbors;  
+
+            if (edges.empty()) continue;
+
+            sfm::data::ViewId toViewId = edges[0].Target; // in a sequential graph each node only has 1 edge (except last)
+
+            sfm::data::FeatureSet& toFeats = project.features[toViewId]; 
+
+            std::vector<std::vector<cv::DMatch>> matches(1); // local to node (nodeMatches?)
+
+            // first match from->to
+            matches[0] = matcher_.Match(fromFeats, toFeats, fromViewId, toViewId);
+
+            // try to gather matches from registered views if present (first pass will skip this loop)
+            for (const auto& view : project.views) {
+                if (!view.second.registered) continue;
+                sfm::data::ViewId registeredFromViewId = view.second.id;
+                sfm::data::FeatureSet registeredFromFeats = project.features.at(registeredFromViewId); // will throw if not present (good)
+                matches.push_back(matcher_.Match(registeredFromFeats, toFeats, registeredFromViewId, toViewId));
+            }
+
+            if (ctr == 0) {
+
+                std::vector<cv::Point3d> firstPairP3d;
+
+                triangulateFirstPair(fromViewId, toViewId, matches[0], project, firstPairP3d);
+
+                // sort/transfer stuff into landmarks
+
+                bool wait = 1;
+
+
+            }
+            else {
+                mergeView();
+            }
+
+            std::string outputFileName = "dbg\\output_points_" + std::to_string(node.Id) + "_" + std::to_string(edges[0].Target) + ".xyz";
+            savePointsToXYZ(outputFileName, project.landmarks);
+            ctr++;            
 		} 
     }
 }
-/*
 
+/*
 using GlobalLandmarkId = uint32_t;
 
 // sfm::pipeline should only see high level abstractions

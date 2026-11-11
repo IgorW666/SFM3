@@ -4,15 +4,7 @@
 
 #include <limits>
 #include <vector>
-
-// using openCV BF matcher with additional LUT to filter out ambiguous matches
-
-#pragma once
-#include <sfm/algorithm/FeatureMatcherSIFTCpu.h>
-#include <opencv2/features2d.hpp>
-
-#include <limits>
-#include <vector>
+#include <iostream>
 
 // using openCV BF matcher with additional LUT to filter out ambiguous matches
 
@@ -76,6 +68,8 @@ namespace sfm::algorithm
             //matches.push_back(cv::DMatch(queryIdx, trainIdx, bestDistance[trainIdx]));
             matches.push_back(cv::DMatch(queryIdx, trainIdx, leftCamId, bestDistance[trainIdx]));
         }
+
+        std::cout << "FeatureMatcher found: " << matches.size() << " in nodes: " << cId1 << " -> " << cId2 << "\n";
 
         return matches;
     }
