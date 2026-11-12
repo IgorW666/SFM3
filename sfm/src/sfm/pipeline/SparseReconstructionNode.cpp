@@ -92,12 +92,14 @@ namespace sfm::pipeline
     }
 
     // zero distortion !!! not sure about the parameters here... 
-    // should triangulateFirstPair() be a method of SparseReconstructionNode ?    
+    // should triangulateFirstPair() be a method of SparseReconstructionNode? or static?
+    // in the future this node will probably be an interface
     static bool triangulateFirstPair(
         const sfm::data::ViewId& v0,
         const sfm::data::ViewId& v1,
         const std::vector<cv::DMatch> matches,
-        sfm::project::Project& project) {
+        sfm::project::Project& project) 
+    {
 
         // no first pair = no reconstruction... also 5 is a little risky
         if (matches.size() < 5) {
@@ -195,7 +197,9 @@ namespace sfm::pipeline
             project.landmarks.insert({lm.id, lm});
 
             lmId++;
-        }        
+        }      
+
+        std::cout << "Added: " << lmId << " landmarks to sparse reconstruction\n";
 
         for (int i = 0; i < fromLandmarks.size();i++) {
             if (fromLandmarks[i] == 0) {
@@ -221,11 +225,84 @@ namespace sfm::pipeline
             }
         }
 
+        project.views.at(v0).registered = true;
+        project.views.at(v1).registered = true;
+
         return true;
     }
 
-    void mergeView() {
+    static bool mergeView(
+        const sfm::data::ViewId& newViewId,
+        const std::vector<std::vector<cv::DMatch>> matches,
+        sfm::project::Project& project) 
+    {
 
+        uint32_t updatedCtr = 0;
+
+        std::vector<uint8_t> toFeatsLm(project.features.at(newViewId).keypoints.size(), 0);
+
+        // existing landmarks first
+        for (auto& elm : project.landmarks) { // elm = existing landmarks
+
+            bool foundMatch = false;
+
+            for (auto& obs : elm.second.observations) {
+
+                sfm::data::FeatureId elmObsFeatId = obs.featureId;
+                sfm::data::ViewId elmObsViewId = obs.viewId;
+
+                for (const auto& mpc : matches) { // mpc = matches per cam
+
+                    sfm::data::ViewId matchFromViewId = static_cast<sfm::data::ViewId>(mpc[0].imgIdx); // may throw vsoor if vector is empty (good indicator somethings wrong)
+
+                    if (matchFromViewId != elmObsViewId) continue; // ?
+
+                    for (const auto& match : mpc) { // potential openMP here
+
+                        sfm::data::FeatureId matchFromFeatId = static_cast<sfm::data::FeatureId>(match.queryIdx);
+
+                        if (elmObsFeatId == matchFromFeatId) {
+
+                            foundMatch = true;
+
+                            sfm::data::FeatureId matchToFeatId = static_cast<sfm::data::FeatureId>(match.trainIdx);
+
+                            sfm::data::Observation newObs;
+
+                            newObs.featureId = matchToFeatId;
+                            newObs.viewId = newViewId;
+
+                            elm.second.observations.push_back(newObs);
+
+                            updatedCtr++;
+
+                            bool wait = 1;
+                        }
+                        else {
+                            // add to unpaired landmarks
+                        }
+
+                    }
+
+                }
+
+            }
+
+            if (foundMatch) {
+                // retriangulate with multipoint triangulation
+                // if success elm.second.reconstructed = true;
+            }
+
+        }
+
+        // unpaired feats second
+
+
+
+        std::cout << "Updated: " << updatedCtr << " landmarks\n";
+
+        project.views.at(newViewId).registered = true;
+        return true;
     }
 
     // for sequential graph only (for now)
@@ -253,10 +330,11 @@ namespace sfm::pipeline
 
             sfm::data::FeatureSet& toFeats = project.features[toViewId]; 
 
-            std::vector<std::vector<cv::DMatch>> matches(1); // local to node (nodeMatches?)
+            std::vector<std::vector<cv::DMatch>> matches; // local to node (nodeMatches?)
 
-            // first match from->to
-            matches[0] = matcher_.Match(fromFeats, toFeats, fromViewId, toViewId);
+            if (ctr == 0) { // first match from->to                
+                matches.push_back(matcher_.Match(fromFeats, toFeats, fromViewId, toViewId));
+            }
 
             // try to gather matches from registered views if present (first pass will skip this loop)
             for (const auto& view : project.views) {
@@ -267,10 +345,14 @@ namespace sfm::pipeline
             }
 
             if (ctr == 0) {                
-                triangulateFirstPair(fromViewId, toViewId, matches[0], project); // this adds landmarks internally                
+                if (!triangulateFirstPair(fromViewId, toViewId, matches[0], project)) { // this adds landmarks internally  
+                    std::cout << "Fatal error, first pair could not be reconstructed\n";
+                }              
             }
             else {
-                mergeView(); // this should add landmarks internally  
+                if (!mergeView(toViewId, matches, project)) { // this should add landmarks internally  
+                    std::cout << "Fatal error, mergeView failed at view: " << toViewId << "\n";
+                }
             }
 
             std::string outputFileName = "dbg\\output_points_" + std::to_string(node.Id) + "_" + std::to_string(edges[0].Target) + ".xyz";
