@@ -8,6 +8,7 @@ namespace sfm::data
     {        
         cv::Mat R = cv::Mat::eye(3, 3, CV_64FC1);        
         cv::Mat t = cv::Mat::zeros(3, 1, CV_64FC1);
+        bool locked = false;
     };
 
     struct View

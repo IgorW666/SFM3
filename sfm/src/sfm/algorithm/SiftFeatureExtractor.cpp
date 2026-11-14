@@ -285,10 +285,17 @@ namespace sfm::algorithm
 #else
     data::FeatureSet SiftFeatureExtractor::Extract(const cv::Mat& image)
     {
-        data::FeatureSet result;        
+        data::FeatureSet result;    
 
-        auto sift =
-            cv::SIFT::create();
+       // copy from SFM_2.5
+       //cv::Ptr<cv::SIFT> sift = cv::SIFT::create(0, 3, 0.04, 10, 1.6, true); // default + true
+       //cv::Ptr<cv::SIFT> sift = cv::SIFT::create(); // hmm
+       //cv::Ptr<cv::SIFT> sift = cv::SIFT::create(0, 3, 0.01, 12, 1.6, true); // high
+       //cv::Ptr<cv::SIFT> sift = cv::SIFT::create(0, 3, 0.01, 10, 1.6, true); // norm
+       //cv::Ptr<cv::SIFT> sift = cv::SIFT::create(0, 3, 0.04, 12, 2.0, true); // low
+       //cv::Ptr<cv::SIFT> sift = cv::SIFT::create(0, 3, 0.08, 14, 2.4, true); // very low
+
+        auto sift = cv::SIFT::create();
 
         sift->detectAndCompute(
             image,

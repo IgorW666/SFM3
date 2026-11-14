@@ -2,6 +2,8 @@
 #include <sfm/pipeline/PipelineContext.h>
 #include <sfm/project/Project.h>
 #include <sfm/algorithm/Timer.h>
+#include <sfm/algorithm/Triangulation.h>
+#include <sfm/algorithm/SimpleBundleAdjustment.h>
 
 #include <opencv2/opencv.hpp> // temporary. heavy code should be moved to sfm::algorithm
 #include <fstream>
@@ -228,6 +230,9 @@ namespace sfm::pipeline
         project.views.at(v0).registered = true;
         project.views.at(v1).registered = true;
 
+        project.views.at(v1).pose.R = outputRelRot;
+        project.views.at(v1).pose.t = outputRelTrans;
+
         return true;
     }
 
@@ -238,8 +243,11 @@ namespace sfm::pipeline
     {
 
         uint32_t updatedCtr = 0;
+        uint32_t unpairedCtr = 0;
 
         std::vector<uint8_t> toFeatsLm(project.features.at(newViewId).keypoints.size(), 0);
+
+        sfm::data::LandmarkId lastAddedLandmarkId = static_cast<sfm::data::LandmarkId>(project.landmarks.size());
 
         // existing landmarks first
         for (auto& elm : project.landmarks) { // elm = existing landmarks
@@ -257,15 +265,17 @@ namespace sfm::pipeline
 
                     if (matchFromViewId != elmObsViewId) continue; // ?
 
-                    for (const auto& match : mpc) { // potential openMP here
+                    //for (const auto& match : mpc) { // potential openMP here
+                    for (int m=0;m<mpc.size();m++) {
+
+                        const auto& match = mpc[m];
 
                         sfm::data::FeatureId matchFromFeatId = static_cast<sfm::data::FeatureId>(match.queryIdx);
+                        sfm::data::FeatureId matchToFeatId = static_cast<sfm::data::FeatureId>(match.trainIdx);
 
                         if (elmObsFeatId == matchFromFeatId) {
-
-                            foundMatch = true;
-
-                            sfm::data::FeatureId matchToFeatId = static_cast<sfm::data::FeatureId>(match.trainIdx);
+                            // update matched landmark
+                            foundMatch = true;                            
 
                             sfm::data::Observation newObs;
 
@@ -276,34 +286,122 @@ namespace sfm::pipeline
 
                             updatedCtr++;
 
+                            toFeatsLm[match.trainIdx] = 1;
+
                             bool wait = 1;
                         }
                         else {
-                            // add to unpaired landmarks
+                            // add to unpaired landmarks << or mark in a vector and add in a single pass later                            
+                            //toFeatsLm[match.trainIdx] = 1;
+                            unpairedCtr++;
+                            bool wait = 1;
                         }
-
                     }
-
                 }
-
             }
-
-            if (foundMatch) {
+            
+            if (foundMatch) { // nope! PnP first!!!
                 // retriangulate with multipoint triangulation
                 // if success elm.second.reconstructed = true;
+                //sfm::algorithm::retriangulateLandmark(elm.second, project);
             }
-
         }
 
         // unpaired feats second
-
-
+        for (const auto& id : toFeatsLm) {
+            sfm::data::Observation obs;
+            obs.featureId = static_cast<sfm::data::FeatureId>(id);
+            obs.viewId = newViewId;
+            sfm::data::Landmark lm;
+            lm.observations.push_back(obs);
+            project.landmarks.insert({lastAddedLandmarkId, lm});
+            lastAddedLandmarkId++;
+        }
 
         std::cout << "Updated: " << updatedCtr << " landmarks\n";
 
         project.views.at(newViewId).registered = true;
         return true;
     }
+
+    void estimateCamPosePnP(sfm::data::CameraId& cId, sfm::project::Project& project) {
+
+        cv::Mat estimatedRotationVec, estimatedTranslation, pnpInliers;
+        
+        std::vector<cv::Point3d> objectPoints;
+        std::vector<cv::Point2d> imagePoints;
+        
+        sfm::data::ViewId qvId = static_cast<sfm::data::ViewId>(cId);
+
+        for (const auto& lm : project.landmarks) {
+
+            if (lm.second.observations.size() < 2) continue; // thats probably irrelevant
+            if (!lm.second.reconstructed) continue;            
+
+            bool obsFound = false;
+
+            cv::Point2d p2d;
+
+            for (const auto& obs : lm.second.observations) { // theoretically this should be the last element in vector
+                if (obs.viewId == qvId) {
+                    obsFound = true;
+                    sfm::data::FeatureId fId = obs.featureId;
+                    p2d.x = project.features.at(qvId).keypoints[static_cast<int>(fId)].pt.x;
+                    p2d.y = project.features.at(qvId).keypoints[static_cast<int>(fId)].pt.y;
+                    break;
+                }
+            }
+
+            if (!obsFound) continue;
+            
+            // could check if xyz components = 0 but thats not really an indicator here
+            cv::Point3d p3d = { lm.second.xyz[0], lm.second.xyz[1], lm.second.xyz[2] };
+
+            objectPoints.push_back(p3d);
+            imagePoints.push_back(p2d);
+        }
+
+        if (objectPoints.size() != imagePoints.size()) {
+            std::cout << "estimateCamPosePnP: size error\n";
+            return;
+        }
+
+        if (objectPoints.size() < 4) { // not sure if this is the right amount
+            std::cout << "estimateCamPosePnP: not enough points to run PnP\n";
+            return;
+        }
+
+        cv::Mat zeroDist = cv::Mat::zeros(5, 1, CV_64F);
+
+        cv::solvePnPRansac(
+            objectPoints,
+            imagePoints,
+            project.cameras.at(cId).K,
+            zeroDist,
+            estimatedRotationVec,
+            estimatedTranslation,
+            pnpInliers);
+
+        std::cout << "estimateCamPosePnP: PnP inliers: " << pnpInliers.rows << "\n";
+                 
+        auto& view = project.views.at(qvId);
+        
+        cv::Mat rotationMat;
+
+        cv::Rodrigues(estimatedRotationVec, rotationMat);
+
+        view.pose.R = rotationMat;
+        view.pose.t = estimatedTranslation;
+    }
+
+    void retriangulateAllLandmarks(sfm::project::Project& project, bool notReconstructedOnly = true) {
+        for (auto& lm : project.landmarks) {
+            if (notReconstructedOnly) {
+                if (lm.second.reconstructed) continue;
+            }
+            sfm::algorithm::retriangulateLandmark(lm.second, project);
+        }
+    }   
 
     // for sequential graph only (for now)
     void SparseReconstructionNode::Execute(PipelineContext& context)
@@ -347,15 +445,34 @@ namespace sfm::pipeline
             if (ctr == 0) {                
                 if (!triangulateFirstPair(fromViewId, toViewId, matches[0], project)) { // this adds landmarks internally  
                     std::cout << "Fatal error, first pair could not be reconstructed\n";
-                }              
+                }     
+                // lock first cam pose for BA
+
             }
             else {
                 if (!mergeView(toViewId, matches, project)) { // this should add landmarks internally  
                     std::cout << "Fatal error, mergeView failed at view: " << toViewId << "\n";
                 }
+
+                estimateCamPosePnP(toViewId, project);
+
+                retriangulateAllLandmarks(project);
+
+                //bundle adjustment 5-10 itrs
+                sfm::algorithm::BundleAdjustmentParams BAParams;
+
+                BAParams.maxIters = 1000;
+                BAParams.stopRMS;
+
+                sfm::algorithm::SimpleBundleAdjustment ba;
+
+                double rms = ba.Run(BAParams, project);
+
+                bool wait = 1;
+
             }
 
-            std::string outputFileName = "dbg\\output_points_" + std::to_string(node.Id) + "_" + std::to_string(edges[0].Target) + ".xyz";
+            std::string outputFileName = "dbg\\output_points_" + std::to_string(ctr) + ".xyz";
             savePointsToXYZ(outputFileName, project.landmarks);
             ctr++;            
 		} 
