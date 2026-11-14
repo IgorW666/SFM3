@@ -239,7 +239,8 @@ std::vector<std::filesystem::path> ImagesTab::CollectImages(const QList<QUrl>& u
     return images;
 }
 
-void ImagesTab::dropEvent(QDropEvent* event)
+// need to respect the filename order, added sorting below
+/*void ImagesTab::dropEvent(QDropEvent* event)
 {
     if (!event || !event->mimeData())
     {
@@ -253,6 +254,46 @@ void ImagesTab::dropEvent(QDropEvent* event)
         event->ignore();
         return;
     }
+
+    auto images = CollectImages(urls);
+
+    if (!images.empty())
+    {
+        m_application.ImportImages(images);
+        RefreshImageList();
+        event->acceptProposedAction();
+    }
+    else
+    {
+        event->ignore();
+    }
+}*/
+
+void ImagesTab::dropEvent(QDropEvent* event)
+{
+    if (!event || !event->mimeData())
+    {
+        event->ignore();
+        return;
+    }
+
+    QList<QUrl> urls = event->mimeData()->urls();
+
+    if (urls.isEmpty())
+    {
+        event->ignore();
+        return;
+    }
+
+    // sort by filename
+    std::sort(urls.begin(), urls.end(),
+        [](const QUrl& a, const QUrl& b)
+        {
+            return QString::compare(
+                QFileInfo(a.toLocalFile()).fileName(),
+                QFileInfo(b.toLocalFile()).fileName(),
+                Qt::CaseInsensitive) < 0;
+        });
 
     auto images = CollectImages(urls);
 

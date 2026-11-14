@@ -20,7 +20,7 @@ namespace sfm::pipeline
     {
         auto& project = context.Project();
 
-        // Start nextId after the highest existing id to avoid collisions
+        // start nextId after the highest existing id to avoid collisions
         data::ImageId nextId = 0;
         for (const auto& kv : project.images)
         {
@@ -40,9 +40,7 @@ namespace sfm::pipeline
             image.id = nextId++;
             image.path = path.string();
 
-            project.images.emplace(
-                image.id,
-                std::move(image));
+            project.images.emplace(image.id, std::move(image));
         }
     }
 } // namespace sfm::pipeline

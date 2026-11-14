@@ -158,7 +158,7 @@ namespace sfm::pipeline
         cv::Mat outputp4d;
         cv::triangulatePoints(P1, P2, p2d1, p2d2, outputp4d);
 
-        uint32_t lmId = 0;
+        uint32_t lmId = 0; // uint32_t lmId = static_cast<uint32_t>(project.landmarks.size());
 
         std::vector<uint8_t> fromLandmarks(project.features[v0].keypoints.size(), 0);
         std::vector<uint8_t> toLandmarks(project.features[v1].keypoints.size(), 0);
@@ -230,10 +230,20 @@ namespace sfm::pipeline
         project.views.at(v0).registered = true;
         project.views.at(v1).registered = true;
 
+        project.views.at(v0).pose.locked = true; // lock the first cam for BA
+
         project.views.at(v1).pose.R = outputRelRot;
         project.views.at(v1).pose.t = outputRelTrans;
 
         return true;
+    }
+
+    sfm::data::LandmarkId findLastLandmarkId(std::unordered_map<sfm::data::LandmarkId, sfm::data::Landmark> landmarks) {
+        sfm::data::LandmarkId lId = 0;
+        for (const auto& [id, lm] : landmarks) {
+            if (id > lId) lId = id;
+        }
+        return lId;
     }
 
     static bool mergeView(
@@ -247,7 +257,9 @@ namespace sfm::pipeline
 
         std::vector<uint8_t> toFeatsLm(project.features.at(newViewId).keypoints.size(), 0);
 
-        sfm::data::LandmarkId lastAddedLandmarkId = static_cast<sfm::data::LandmarkId>(project.landmarks.size());
+        //sfm::data::LandmarkId lastAddedLandmarkId = static_cast<sfm::data::LandmarkId>(project.landmarks.size());
+
+        sfm::data::LandmarkId lastAddedLandmarkId = findLastLandmarkId(project.landmarks) + 1;
 
         // existing landmarks first
         for (auto& elm : project.landmarks) { // elm = existing landmarks
@@ -307,15 +319,28 @@ namespace sfm::pipeline
             }
         }
 
+        // 2 VERSIONS !!! FIRST IS SUPPOSEDLY WRONG
         // unpaired feats second
-        for (const auto& id : toFeatsLm) {
-            sfm::data::Observation obs;
-            obs.featureId = static_cast<sfm::data::FeatureId>(id);
-            obs.viewId = newViewId;
-            sfm::data::Landmark lm;
-            lm.observations.push_back(obs);
-            project.landmarks.insert({lastAddedLandmarkId, lm});
-            lastAddedLandmarkId++;
+        //for (const auto& id : toFeatsLm) {
+        //    sfm::data::Observation obs;
+        //    obs.featureId = static_cast<sfm::data::FeatureId>(id);
+        //    obs.viewId = newViewId;
+        //    sfm::data::Landmark lm;
+        //    lm.observations.push_back(obs);
+        //    project.landmarks.insert({lastAddedLandmarkId, lm});
+        //    lastAddedLandmarkId++;
+        //}
+
+        for (int i = 0; i < toFeatsLm.size(); i++) {
+            if (toFeatsLm[i] == 0) {  // if unpaired
+                sfm::data::Observation obs;
+                obs.featureId = static_cast<sfm::data::FeatureId>(i);                
+                obs.viewId = newViewId;
+                sfm::data::Landmark lm;
+                lm.observations.push_back(obs);
+                project.landmarks.insert({ lastAddedLandmarkId, lm });
+                lastAddedLandmarkId++;
+            }
         }
 
         std::cout << "Updated: " << updatedCtr << " landmarks\n";
@@ -373,7 +398,7 @@ namespace sfm::pipeline
 
         cv::Mat zeroDist = cv::Mat::zeros(5, 1, CV_64F);
 
-        cv::solvePnPRansac(
+        const bool success = cv::solvePnPRansac(
             objectPoints,
             imagePoints,
             project.cameras.at(cId).K,
@@ -381,6 +406,11 @@ namespace sfm::pipeline
             estimatedRotationVec,
             estimatedTranslation,
             pnpInliers);
+
+        if (!success || pnpInliers.rows < 4) {
+            std::cout << "estimateCamPosePnP: PnP failed\n";
+            return;
+        }
 
         std::cout << "estimateCamPosePnP: PnP inliers: " << pnpInliers.rows << "\n";
                  
