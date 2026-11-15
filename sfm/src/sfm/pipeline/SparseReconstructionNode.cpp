@@ -8,6 +8,7 @@
 #include <opencv2/opencv.hpp> // temporary. heavy code should be moved to sfm::algorithm
 #include <fstream>
 #include <unordered_set>
+#include <optional> // temporary for testing
 
 using GlobalLandmarkId = uint32_t;
 
@@ -45,14 +46,14 @@ namespace sfm::pipeline
             sfm::data::Camera c;
 
             // why so many ids? << this may be helpful for later "graph shenanigans"
-            v.id = id; 
+            v.id = id;
             v.imageId = id;
             v.cameraId = id;
 
             c.id = id;
             c.distCoeffs = cv::Mat::zeros(5, 1, CV_64FC1);
             c.K = buildCameraMatrixFromFocalRatio(img.second.width, img.second.height, focalRatio);
-            
+
             project.views.insert({ id, v });
             project.cameras.insert({ id, c });
 
@@ -61,7 +62,7 @@ namespace sfm::pipeline
 
                 if (ctr != project.images.size() - 1) { // if is not last
                     graph.AddEdge(id, id + 1, 0, -1.f); // thats ugly and unsafe
-                }                
+                }
 
                 ctr++;
             }
@@ -71,7 +72,7 @@ namespace sfm::pipeline
     }
 
     //save 3d points to xyz file (map version)
-    static void savePointsToXYZ(const std::string& filename, const std::unordered_map<sfm::data::LandmarkId ,sfm::data::Landmark>& landmarks)
+    static void savePointsToXYZ(const std::string& filename, const std::unordered_map<sfm::data::LandmarkId, sfm::data::Landmark>& landmarks)
     {
         if (landmarks.empty()) {
             std::cout << "savePointsToXYZ: landmarks empty\n";
@@ -100,7 +101,7 @@ namespace sfm::pipeline
         const sfm::data::ViewId& v0,
         const sfm::data::ViewId& v1,
         const std::vector<cv::DMatch> matches,
-        sfm::project::Project& project) 
+        sfm::project::Project& project)
     {
 
         // no first pair = no reconstruction... also 5 is a little risky
@@ -129,7 +130,7 @@ namespace sfm::pipeline
             project.cameras.at(v0).K, project.cameras.at(v0).distCoeffs,
             project.cameras.at(v1).K, project.cameras.at(v1).distCoeffs,
             cv::RANSAC, 0.999, 1.0, inlierMask);
-        
+
         // no first pair = no reconstruction...
         if (EMat.empty()) {
             std::cout << "Essential matrix computation failed for image pair (" << v0 << ", " << v1 << ")\n";
@@ -174,9 +175,9 @@ namespace sfm::pipeline
 
             sfm::data::Landmark lm;
 
-            lm.xyz[0]= outputp4d.at<float>(0, i) / w;
-            lm.xyz[1]= outputp4d.at<float>(1, i) / w;
-            lm.xyz[2]= outputp4d.at<float>(2, i) / w;
+            lm.xyz[0] = outputp4d.at<float>(0, i) / w;
+            lm.xyz[1] = outputp4d.at<float>(1, i) / w;
+            lm.xyz[2] = outputp4d.at<float>(2, i) / w;
 
             lm.id = lmId;
 
@@ -192,25 +193,25 @@ namespace sfm::pipeline
             obs1.featureId = static_cast<sfm::data::FeatureId>(match.trainIdx);
             obs1.viewId = v1;
 
-            lm.observations = {obs0, obs1};
+            lm.observations = { obs0, obs1 };
 
             lm.reconstructed = true;
 
-            project.landmarks.insert({lm.id, lm});
+            project.landmarks.insert({ lm.id, lm });
 
             lmId++;
-        }      
+        }
 
         std::cout << "Added: " << lmId << " landmarks to sparse reconstruction\n";
 
-        for (int i = 0; i < fromLandmarks.size();i++) {
+        for (int i = 0; i < fromLandmarks.size(); i++) {
             if (fromLandmarks[i] == 0) {
                 sfm::data::Landmark lm;
                 sfm::data::Observation obs;
                 obs.featureId = static_cast<sfm::data::FeatureId>(i);
                 obs.viewId = v0;
                 lm.observations.push_back(obs);
-                project.landmarks.insert({ lmId, lm});
+                project.landmarks.insert({ lmId, lm });
                 lmId++;
             }
         }
@@ -246,12 +247,12 @@ namespace sfm::pipeline
         return lId;
     }
 
-    /*static bool mergeView(
+    
+    static bool mergeView(
         const sfm::data::ViewId& newViewId,
         const std::vector<std::vector<cv::DMatch>> matches,
-        sfm::project::Project& project) 
+        sfm::project::Project& project)
     {
-
         uint32_t updatedCtr = 0;
         uint32_t unpairedCtr = 0;
 
@@ -275,8 +276,7 @@ namespace sfm::pipeline
 
                     if (matchFromViewId != elmObsViewId) continue; // ?
 
-                    //for (const auto& match : mpc) { // potential openMP here
-                    for (int m=0;m<mpc.size();m++) {
+                    for (int m = 0; m < mpc.size(); m++) {
 
                         const auto& match = mpc[m];
 
@@ -284,8 +284,8 @@ namespace sfm::pipeline
                         sfm::data::FeatureId matchToFeatId = static_cast<sfm::data::FeatureId>(match.trainIdx);
 
                         if (elmObsFeatId == matchFromFeatId) {
-                            // update matched landmark
-                            foundMatch = true;                            
+                            
+                            foundMatch = true;
 
                             sfm::data::Observation newObs;
 
@@ -296,192 +296,50 @@ namespace sfm::pipeline
 
                             updatedCtr++;
 
-                            toFeatsLm[match.trainIdx] = 1;
-
-                            bool wait = 1;
-                        }
-                        else {
-                            // add to unpaired landmarks << or mark in a vector and add in a single pass later                            
-                            //toFeatsLm[match.trainIdx] = 1;
-                            unpairedCtr++;
-                            bool wait = 1;
-                        }
+                            toFeatsLm[match.trainIdx] = 1;                           
+                        }                       
                     }
                 }
             }
-            
-            if (foundMatch) { // nope! PnP first!!!
-                // retriangulate with multipoint triangulation
-                // if success elm.second.reconstructed = true;
-                //sfm::algorithm::retriangulateLandmark(elm.second, project);
-            }
         }
 
-        // 2 VERSIONS !!! FIRST IS SUPPOSEDLY WRONG
-        // unpaired feats second
-        //for (const auto& id : toFeatsLm) {
-        //    sfm::data::Observation obs;
-        //    obs.featureId = static_cast<sfm::data::FeatureId>(id);
-        //    obs.viewId = newViewId;
-        //    sfm::data::Landmark lm;
-        //    lm.observations.push_back(obs);
-        //    project.landmarks.insert({lastAddedLandmarkId, lm});
-        //    lastAddedLandmarkId++;
-        //}
+        
+        uint32_t addedCtr = 0;
 
         for (int i = 0; i < toFeatsLm.size(); i++) {
             if (toFeatsLm[i] == 0) {  // if unpaired
                 sfm::data::Observation obs;
-                obs.featureId = static_cast<sfm::data::FeatureId>(i);                
+                obs.featureId = static_cast<sfm::data::FeatureId>(i);
                 obs.viewId = newViewId;
                 sfm::data::Landmark lm;
                 lm.observations.push_back(obs);
+                lm.id = lastAddedLandmarkId;
                 project.landmarks.insert({ lastAddedLandmarkId, lm });
                 lastAddedLandmarkId++;
+                addedCtr++;
             }
         }
 
         std::cout << "Updated: " << updatedCtr << " landmarks\n";
+        std::cout << "Added: " << addedCtr << " new landmarks\n";
 
         project.views.at(newViewId).registered = true;
         return true;
-    }*/
+    }   
 
-static bool mergeView(
-    const sfm::data::ViewId& newViewId,
-    const std::vector<std::pair<sfm::data::ViewId, std::vector<cv::DMatch>>>& matches,
-    sfm::project::Project& project)
-{
-    uint32_t updatedCtr = 0;
-    uint32_t createdCtr = 0;
-
-    const auto featureCount = project.features.at(newViewId).keypoints.size();
-
-    // A feature in the newly registered view must belong to at most one landmark.
-    std::vector<sfm::data::LandmarkId> featureLandmarks(
-        featureCount,
-        std::numeric_limits<sfm::data::LandmarkId>::max());
-
-    sfm::data::LandmarkId nextLandmarkId =
-        findLastLandmarkId(project.landmarks) + 1;
-
-    auto findLandmarkForObservation =
-        [&project](
-            sfm::data::ViewId viewId,
-            sfm::data::FeatureId featureId) -> sfm::data::Landmark*
-        {
-            for (auto& [landmarkId, landmark] : project.landmarks) {
-                for (const auto& observation : landmark.observations) {
-                    if (observation.viewId == viewId &&
-                        observation.featureId == featureId) {
-                        return &landmark;
-                    }
-                }
-            }
-
-            return nullptr;
-        };
-
-    auto hasObservation =
-        [](
-            const sfm::data::Landmark& landmark,
-            sfm::data::ViewId viewId,
-            sfm::data::FeatureId featureId)
-        {
-            for (const auto& observation : landmark.observations) {
-                if (observation.viewId == viewId &&
-                    observation.featureId == featureId) {
-                    return true;
-                }
-            }
-
-            return false;
-        };
-
-    for (const auto& [sourceViewId, sourceMatches] : matches) {
-        for (const auto& match : sourceMatches) {
-            if (match.queryIdx < 0 ||
-                match.trainIdx < 0 ||
-                static_cast<std::size_t>(match.trainIdx) >= featureCount) {
-                continue;
-            }
-
-            const auto sourceFeatureId =
-                static_cast<sfm::data::FeatureId>(match.queryIdx);
-
-            const auto newFeatureId =
-                static_cast<sfm::data::FeatureId>(match.trainIdx);
-
-            sfm::data::Landmark* landmark =
-                findLandmarkForObservation(sourceViewId, sourceFeatureId);
-
-            const auto existingLandmarkId = featureLandmarks[newFeatureId];
-
-            // A new-view feature already assigned to another landmark indicates
-            // an ambiguous or non-one-to-one match. Do not corrupt the track.
-            if (existingLandmarkId !=
-                std::numeric_limits<sfm::data::LandmarkId>::max() &&
-                (landmark == nullptr ||
-                    existingLandmarkId != landmark->id)) {
-                continue;
-            }
-
-            if (landmark != nullptr) {
-                if (!hasObservation(*landmark, newViewId, newFeatureId)) {
-                    landmark->observations.push_back(
-                        sfm::data::Observation{
-                            newFeatureId,
-                            newViewId });
-
-                    updatedCtr++;
-                }
-
-                featureLandmarks[newFeatureId] = landmark->id;
-                continue;
-            }
-
-            // This is a new track. Preserve both ends of the match.
-            sfm::data::Landmark newLandmark;
-            newLandmark.id = nextLandmarkId++;
-
-            newLandmark.observations.push_back(
-                sfm::data::Observation{
-                    sourceFeatureId,
-                    sourceViewId });
-
-            newLandmark.observations.push_back(
-                sfm::data::Observation{
-                    newFeatureId,
-                    newViewId });
-
-            project.landmarks.emplace(newLandmark.id, newLandmark);
-
-            featureLandmarks[newFeatureId] = newLandmark.id;
-            createdCtr++;
-        }
-    }
-
-    project.views.at(newViewId).registered = true;
-
-    std::cout << "Updated: " << updatedCtr
-        << " landmarks, created: " << createdCtr << " tracks\n";
-
-    return true;
-}
-
-    void estimateCamPosePnP(sfm::data::CameraId& cId, sfm::project::Project& project) {
+    void estimateCamPosePnP(sfm::data::CameraId& cId, sfm::project::Project& project, bool flip2Rcw = false) {
 
         cv::Mat estimatedRotationVec, estimatedTranslation, pnpInliers;
-        
+
         std::vector<cv::Point3d> objectPoints;
         std::vector<cv::Point2d> imagePoints;
-        
+
         sfm::data::ViewId qvId = static_cast<sfm::data::ViewId>(cId);
 
         for (const auto& lm : project.landmarks) {
 
             if (lm.second.observations.size() < 2) continue; // thats probably irrelevant
-            if (!lm.second.reconstructed) continue;            
+            if (!lm.second.reconstructed) continue;
 
             bool obsFound = false;
 
@@ -498,7 +356,7 @@ static bool mergeView(
             }
 
             if (!obsFound) continue;
-            
+
             // could check if xyz components = 0 but thats not really an indicator here
             cv::Point3d p3d = { lm.second.xyz[0], lm.second.xyz[1], lm.second.xyz[2] };
 
@@ -533,15 +391,23 @@ static bool mergeView(
         }
 
         std::cout << "estimateCamPosePnP: PnP inliers: " << pnpInliers.rows << "\n";
-                 
+
         auto& view = project.views.at(qvId);
-        
+
         cv::Mat rotationMat;
 
         cv::Rodrigues(estimatedRotationVec, rotationMat);
 
-        view.pose.R = rotationMat;
-        view.pose.t = estimatedTranslation;
+        if (flip2Rcw) {
+            cv::Mat Rcw = rotationMat.t();
+            cv::Mat cameraPosition = -Rcw * estimatedTranslation;
+            view.pose.R = Rcw;
+            view.pose.t = cameraPosition;
+        }
+        else {
+            view.pose.R = rotationMat;
+            view.pose.t = estimatedTranslation;
+        }
     }
 
     void retriangulateAllLandmarks(sfm::project::Project& project, bool notReconstructedOnly = true) {
@@ -551,84 +417,133 @@ static bool mergeView(
             }
             sfm::algorithm::retriangulateLandmark(lm.second, project);
         }
-    }   
+    }
+
+
+    static std::vector<std::pair<sfm::data::LandmarkId, double>> calcReprojectionError(sfm::project::Project& project)
+    {
+        std::vector<std::pair<sfm::data::LandmarkId, double>> lmre;
+
+        double globalRMS = 0.0;
+        int denom = 0;
+
+        for (const auto& [lmId, lm] : project.landmarks)
+        {
+            if (!lm.reconstructed || lm.observations.empty())
+                continue;
+
+            double lmSquaredError = 0.0;
+
+            const cv::Mat X = (cv::Mat_<double>(3, 1) << lm.xyz[0], lm.xyz[1], lm.xyz[2]);
+
+            for (const auto& obs : lm.observations)
+            {
+                const sfm::data::FeatureId fId = obs.featureId;
+                const sfm::data::ViewId vId = obs.viewId;
+
+                const sfm::data::ImageId imgId = static_cast<sfm::data::ImageId>(vId);
+
+                const size_t kpIdx = static_cast<size_t>(fId);
+
+                const cv::KeyPoint& kp = project.features.at(imgId).keypoints.at(kpIdx);
+
+                const auto& pose = project.views.at(vId).pose;
+
+                const auto& cam = project.cameras.at(static_cast<sfm::data::CameraId>(vId));
+
+                // w2c transformation
+                cv::Mat Xc = pose.R * X + pose.t;
+
+                // invalid projections
+                if (Xc.at<double>(2) <= 1e-9) continue;
+
+                const double x = Xc.at<double>(0) / Xc.at<double>(2);
+                const double y = Xc.at<double>(1) / Xc.at<double>(2);
+
+                // no distortion
+                const double u = cam.K.at<double>(0, 0) * x + cam.K.at<double>(0, 1) * y + cam.K.at<double>(0, 2);
+
+                const double v = cam.K.at<double>(1, 0) * x + cam.K.at<double>(1, 1) * y + cam.K.at<double>(1, 2);
+
+                const double dx = kp.pt.x - u;
+                const double dy = kp.pt.y - v;
+
+                lmSquaredError += dx * dx + dy * dy;
+            }
+
+            const double lmRms = std::sqrt(
+                lmSquaredError / lm.observations.size());
+
+            globalRMS += lmRms;
+            denom++;
+
+            lmre.emplace_back(lmId, lmRms);
+        }
+
+        globalRMS /= denom;
+
+        std::cout << "Global landmark reprojection error RMS: " << globalRMS << "\n";
+
+        return lmre;
+    }
+
 
     // for sequential graph only (for now)
     void SparseReconstructionNode::Execute(PipelineContext& context)
     {
         sfm::project::Project& project = context.Project();
 
-		int ctr = 0;
+        int ctr = 0;
 
         viewGraph_ = initSequentialRecon(project);
 
         ctr = 0;
 
         for (auto& node : viewGraph_.GetNodes())
-        {            
-            sfm::data::ViewId fromViewId = node.Id;            
+        {
+            sfm::data::ViewId fromViewId = node.Id;
 
-            sfm::data::FeatureSet& fromFeats = project.features[node.Id];			
+            sfm::data::FeatureSet& fromFeats = project.features[node.Id];
 
-            std::vector<ViewEdge>& edges = node.Neighbors;  
+            std::vector<ViewEdge>& edges = node.Neighbors;
 
             if (edges.empty()) continue;
 
             sfm::data::ViewId toViewId = edges[0].Target; // in a sequential graph each node only has 1 edge (except last)
 
-            sfm::data::FeatureSet& toFeats = project.features[toViewId]; 
+            sfm::data::FeatureSet& toFeats = project.features[toViewId];
 
-            //std::vector<std::vector<cv::DMatch>> matches; // local to node (nodeMatches?)
+            std::vector<std::vector<cv::DMatch>> matches; // local to node (nodeMatches?)
 
-            //if (ctr == 0) { // first match from->to                
-            //    matches.push_back(matcher_.Match(fromFeats, toFeats, fromViewId, toViewId));
-            //}
-
-            std::vector<std::pair<
-                sfm::data::ViewId,
-                std::vector<cv::DMatch>>> matches;
-
-            if (ctr == 0) {
-                matches.emplace_back(
-                    fromViewId,
-                    matcher_.Match(fromFeats, toFeats, fromViewId, toViewId));
-            }
-
-            for (const auto& view : project.views) {
-                if (!view.second.registered) {
-                    continue;
-                }
-
-                const sfm::data::ViewId registeredFromViewId = view.second.id;
-
-                const auto& registeredFromFeats = project.features.at(registeredFromViewId);
-
-                matches.emplace_back(registeredFromViewId, matcher_.Match(registeredFromFeats, toFeats, registeredFromViewId, toViewId));
+            if (ctr == 0) { // first match from->to                
+                matches.push_back(matcher_.Match(fromFeats, toFeats, fromViewId, toViewId));
             }
 
             // try to gather matches from registered views if present (first pass will skip this loop)
-            //for (const auto& view : project.views) {
-            //    if (!view.second.registered) continue;
-            //    sfm::data::ViewId registeredFromViewId = view.second.id;
-            //    sfm::data::FeatureSet registeredFromFeats = project.features.at(registeredFromViewId); // will throw if not present (good)
-            //    matches.push_back(matcher_.Match(registeredFromFeats, toFeats, registeredFromViewId, toViewId));
-            //}
+            for (const auto& view : project.views) {
+                if (!view.second.registered) continue;
+                sfm::data::ViewId registeredFromViewId = view.second.id;
+                sfm::data::FeatureSet registeredFromFeats = project.features.at(registeredFromViewId); // will throw if not present (good)
+                matches.push_back(matcher_.Match(registeredFromFeats, toFeats, registeredFromViewId, toViewId));
+            }
 
-            /*if (ctr == 0) {
-                if (!triangulateFirstPair(fromViewId, toViewId, matches[0], project)) { // this adds landmarks internally  
+            if (ctr == 0) {
+                if (!triangulateFirstPair(fromViewId, toViewId, matches[0], project)) { // this adds landmarks internally (and locks the first pose) 
                     std::cout << "Fatal error, first pair could not be reconstructed\n";
-                }     
-                // lock first cam pose for BA
-
+                }              
             }
             else {
                 if (!mergeView(toViewId, matches, project)) { // this should add landmarks internally  
                     std::cout << "Fatal error, mergeView failed at view: " << toViewId << "\n";
                 }
 
-                estimateCamPosePnP(toViewId, project);
+                estimateCamPosePnP(toViewId, project, false);
+
+                auto lmRe = calcReprojectionError(project);
 
                 retriangulateAllLandmarks(project);
+
+                lmRe = calcReprojectionError(project);
 
                 //bundle adjustment 5-10 itrs
                 sfm::algorithm::BundleAdjustmentParams BAParams;
@@ -641,45 +556,189 @@ static bool mergeView(
                 double rms = ba.Run(BAParams, project);
 
                 bool wait = 1;
-            }*/
 
-            if (ctr == 0) {
-                if (!triangulateFirstPair(
-                    fromViewId,
-                    toViewId,
-                    matches.front().second,
-                    project)) {
-                    std::cout << "Fatal error, first pair could not be reconstructed\n";
-                }
-            }
-            else {
-                if (!mergeView(toViewId, matches, project)) {
-                    std::cout << "Fatal error, mergeView failed at view: "
-                        << toViewId << "\n";
-                }
-
-                estimateCamPosePnP(toViewId, project);
-                retriangulateAllLandmarks(project);
-
-                //bundle adjustment 5-10 itrs
-                sfm::algorithm::BundleAdjustmentParams BAParams;
-
-                BAParams.maxIters = 1000;
-                BAParams.stopRMS;
-
-                sfm::algorithm::SimpleBundleAdjustment ba;
-
-                double rms = ba.Run(BAParams, project);
-
-                bool wait = 1;
             }
 
             std::string outputFileName = "dbg\\output_points_" + std::to_string(ctr) + ".xyz";
             savePointsToXYZ(outputFileName, project.landmarks);
-            ctr++;            
-		} 
+            ctr++;
+        }
     }
 }
+
+/* static std::vector<std::pair<sfm::data::LandmarkId, double>> calcReprojectionError(sfm::project::Project& project) {
+        
+        std::vector<std::pair<sfm::data::LandmarkId, double>> lmre; // lmId, reprojection error value px
+
+        for (const auto& [lmId, lm] : project.landmarks) {            
+
+            if (!lm.reconstructed) continue;
+
+            lm.xyz; // 3d point double[3]
+
+            double lmRms = 0.0; // combined landmark RMS
+            
+            for (int i = 0; i < lm.observations.size(); i++) {
+
+                sfm::data::FeatureId fId = lm.observations[i].featureId;
+                sfm::data::ViewId vId = lm.observations[i].viewId;
+                sfm::data::ImageId imgId = static_cast<sfm::data::ImageId>(vId);
+                size_t kpIdx = static_cast<size_t>(fId);
+
+                cv::KeyPoint kp = project.features.at(imgId).keypoints[kpIdx];
+
+                cv::Mat poseR = project.views.at(vId).pose.R;
+                cv::Mat poset = project.views.at(vId).pose.t;
+
+                // project lm.xyz to vId assuming zero distortions
+                // calculate landmark RMS for this view
+                // add/append to lmRms
+
+            }
+
+            lmRms /= lm.observations.size(); // assuming average (not implying, just a guess)
+
+            lmre.push_back(std::make_pair(lmId, lmRms));
+
+        }
+
+        return lmre;
+    }*/
+
+/*  merge from Gepetto, kinda works but still no luck
+    static bool mergeView(
+        const sfm::data::ViewId& newViewId,
+        const std::vector<std::vector<cv::DMatch>> matches,
+        sfm::project::Project& project)
+    {
+        using namespace sfm::data;
+
+        const size_t featureCount =
+            project.features.at(newViewId).keypoints.size();
+
+        // (ViewId, FeatureId) -> LandmarkId
+        std::map<std::pair<ViewId, FeatureId>, LandmarkId> observationIndex;
+
+        for (const auto& [lmId, landmark] : project.landmarks)
+        {
+            for (const auto& obs : landmark.observations)
+            {
+                observationIndex.emplace(
+                    std::make_pair(obs.viewId, obs.featureId),
+                    lmId);
+            }
+        }
+
+        // Collect candidate associations.
+        std::map<LandmarkId, std::set<FeatureId>> landmarkClaims;
+        std::map<FeatureId, std::set<LandmarkId>> featureClaims;
+
+        for (const auto& mpc : matches)
+        {
+            if (mpc.empty())
+                continue;
+
+            const ViewId fromViewId =
+                static_cast<ViewId>(mpc[0].imgIdx);
+
+            for (const auto& match : mpc)
+            {
+                if (match.queryIdx < 0 || match.trainIdx < 0)
+                    continue;
+
+                const FeatureId fromFeature =
+                    static_cast<FeatureId>(match.queryIdx);
+
+                const FeatureId toFeature =
+                    static_cast<FeatureId>(match.trainIdx);
+
+                if (toFeature >= featureCount)
+                    continue;
+
+                auto it = observationIndex.find(
+                    { fromViewId, fromFeature });
+
+                if (it == observationIndex.end())
+                    continue;
+
+                const LandmarkId lmId = it->second;
+
+                landmarkClaims[lmId].insert(toFeature);
+                featureClaims[toFeature].insert(lmId);
+            }
+        }
+
+        uint32_t landmarkConflictCtr = 0;
+        uint32_t featureConflictCtr = 0;
+
+        std::map<LandmarkId, FeatureId> acceptedUpdates;
+
+        for (const auto& [lmId, features] : landmarkClaims)
+        {
+            if (features.size() != 1)
+            {
+                landmarkConflictCtr++;
+                continue;
+            }
+
+            const FeatureId featureId = *features.begin();
+
+            if (featureClaims[featureId].size() != 1)
+            {
+                featureConflictCtr++;
+                continue;
+            }
+
+            acceptedUpdates.emplace(lmId, featureId);
+        }
+
+        // Track which new-view features are already associated.
+        std::vector<uint8_t> toFeatsLm(featureCount, 0);
+
+        // Apply accepted updates.
+        for (const auto& [lmId, featureId] : acceptedUpdates)
+        {
+            Observation obs;
+            obs.featureId = featureId;
+            obs.viewId = newViewId;
+
+            project.landmarks.at(lmId).observations.push_back(obs);
+
+            toFeatsLm[featureId] = 1;
+        }
+
+        // Create new landmarks for unassociated features.
+        LandmarkId nextId =
+            findLastLandmarkId(project.landmarks) + 1;
+
+        uint32_t addedCtr = 0;
+
+        for (FeatureId i = 0; i < featureCount; i++)
+        {
+            if (toFeatsLm[i])
+                continue;
+
+            Landmark lm;
+            lm.id = nextId++;
+
+            Observation obs;
+            obs.featureId = i;
+            obs.viewId = newViewId;
+
+            lm.observations.push_back(obs);
+
+            project.landmarks.emplace(lm.id, std::move(lm));
+
+            addedCtr++;
+        }
+        std::cout << "Updated: " << acceptedUpdates.size() << '\n';
+        std::cout << "Landmark conflicts: " << landmarkConflictCtr << '\n';
+        std::cout << "Feature conflicts: " << featureConflictCtr << '\n';
+
+        project.views.at(newViewId).registered = true;
+
+        return true;
+    }*/
 
 /*
 using GlobalLandmarkId = uint32_t;

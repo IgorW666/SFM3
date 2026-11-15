@@ -73,6 +73,35 @@ namespace sfm::algorithm
 
         return matches;
     }
+
+    /*std::vector<cv::DMatch> FeatureMatcherSIFTCpu::Match(
+        const data::FeatureSet& fs1,
+        const data::FeatureSet& fs2,
+        const data::CameraId cId1,
+        const data::CameraId cId2)
+    {
+        std::vector<cv::DMatch> matches;
+
+        if (fs1.descriptors.empty() || fs2.descriptors.empty())
+            return matches;
+
+        cv::BFMatcher matcher(cv::NORM_L2, true);
+
+        std::vector<std::vector<cv::DMatch>> knnMatches;
+        matcher.knnMatch(fs1.descriptors, fs2.descriptors, knnMatches, 1);       
+
+        int leftCamId = static_cast<int>(cId1);
+
+        for (auto& m : knnMatches) {
+            if (!m.size()) continue;
+            matches.push_back(cv::DMatch(m[0].queryIdx, m[0].trainIdx, leftCamId, m[0].distance));
+        }
+
+        std::cout << "FeatureMatcher found: " << matches.size() << " in nodes: " << cId1 << " -> " << cId2 << "\n";
+
+        return matches;
+    }*/
+
 }
 
 /*namespace sfm::algorithm
