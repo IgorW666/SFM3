@@ -1,5 +1,3 @@
-//#include "stdafx.h" // get rid of this ancient thing
-
 #include <sfm/app/SfmApp.h>
 
 #include <sfm/pipeline/PipelineContext.h> // needed to construct m_context
@@ -9,8 +7,9 @@
 
 #include <sfm/algorithm/ImageLoaderCV.h>
 #include <sfm/algorithm/SiftFeatureExtractor.h>
-//#include <sfm/algorithm/FeatureMatcher.h>
 #include <sfm/algorithm/FeatureMatcherSIFTCpu.h>
+
+// "Controllers" ... sort of
 
 sfm::app::SfMApplication::SfMApplication() :
     m_project()
@@ -36,18 +35,38 @@ void sfm::app::SfMApplication::ImportImages(const std::vector<std::filesystem::p
 	node.Execute(m_context);
 }
 
-void sfm::app::SfMApplication::ExtractFeatures()
+void sfm::app::SfMApplication::ExtractFeatures(int featDensity)
 {
-    auto extractor = algorithm::SiftFeatureExtractor(); // Create a SiftFeatureExtractor instance
-    auto imageLoader = algorithm::ImageLoaderCV(); // Create an ImageLoader instance (using OpenCV)
 
-    auto node = pipeline::FeatureExtractionNode(imageLoader, extractor); // Create a FeatureExtractor instance
+    algorithm::FeatureExtractorParams params;
+
+    switch (featDensity) {
+    case 0: params.density = algorithm::FeatureDensity::LO;
+        break;
+
+    case 1: params.density = algorithm::FeatureDensity::MID;
+        break;
+
+    case 2: params.density = algorithm::FeatureDensity::HI;
+        break;
+
+    case 3: params.density = algorithm::FeatureDensity::DEF;
+        break;
+
+    default : params.density = algorithm::FeatureDensity::DEF;
+        break;
+    }
+
+    auto extractor = algorithm::SiftFeatureExtractor(params);
+    auto imageLoader = algorithm::ImageLoaderCV();
+
+    auto node = pipeline::FeatureExtractionNode(imageLoader, extractor);
     node.Execute(m_context);
 }
 
 void sfm::app::SfMApplication::MatchImages()
 {
-	//auto matcher = algorithm::BruteForceMatcher(); // Create a BruteForceMatcher instance
+	//auto matcher = algorithm::BruteForceMatcher();
 }
 
 void sfm::app::SfMApplication::SparseReconstruction()

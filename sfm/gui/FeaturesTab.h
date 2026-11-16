@@ -19,7 +19,6 @@ public:
     
 	void RefreshViewList();
 
-
 private slots:
     void OnExtractBtnClicked();
 

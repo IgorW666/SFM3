@@ -16,7 +16,6 @@ namespace sfm::algorithm
         DEF
     };
 
-	// this is still not passed to the extractor !!!
     struct FeatureExtractorParams {
         FeatureDensity density = FeatureDensity::DEF;
     };
@@ -24,7 +23,16 @@ namespace sfm::algorithm
     class FeatureExtractor
     {
     public:
+
         virtual ~FeatureExtractor() = default;
+
+        explicit FeatureExtractor(FeatureExtractorParams params) :
+            params_(params) {}
+
         virtual data::FeatureSet Extract(const cv::Mat& image) = 0;
+
+    //private: // Na-Uh! if its private it will not be accessible in derived classes
+    protected:
+        FeatureExtractorParams params_;
     };
 }

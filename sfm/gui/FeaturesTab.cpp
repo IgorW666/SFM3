@@ -33,11 +33,11 @@ FeaturesTab::FeaturesTab(sfm::app::SfMApplication& app, QWidget* parent) :
 
 	m_descTypeComboBox->addItem("SIFT"); // default
 	m_descTypeComboBox->addItem("AKAZE");
-
-	m_featDensityComboBox->addItem("DEFAULT"); // default
+	
 	m_featDensityComboBox->addItem("LOW");
 	m_featDensityComboBox->addItem("MEDIUM");
 	m_featDensityComboBox->addItem("HIGH");
+    m_featDensityComboBox->addItem("DEFAULT"); // default
 
     // Filters
 	m_imageFilterComboBox = new QComboBox(m_sidebar);
@@ -71,6 +71,10 @@ FeaturesTab::FeaturesTab(sfm::app::SfMApplication& app, QWidget* parent) :
     mainLayout->addWidget(m_bottomPanel);
 
 	connect(m_extractFeaturesButton, &QPushButton::clicked, this, &FeaturesTab::OnExtractBtnClicked);
+
+    {
+        m_featDensityComboBox->setCurrentIndex(3); // set DEFAULT
+    }
 }
 
 void FeaturesTab::RefreshViewList()
@@ -92,6 +96,11 @@ void FeaturesTab::RefreshViewList()
 
 void FeaturesTab::OnExtractBtnClicked()
 {
-	m_application.ExtractFeatures();
+    int featDensity = m_featDensityComboBox->currentIndex();
+    int descType = m_descTypeComboBox->currentIndex();
+    int imgFilter = m_imageFilterComboBox->currentIndex();
+
+	m_application.ExtractFeatures(featDensity);
+
 	RefreshViewList();
 }

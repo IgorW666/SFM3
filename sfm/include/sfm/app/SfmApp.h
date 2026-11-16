@@ -14,7 +14,7 @@ namespace sfm::app {
 
 	public: // "controller" methods, called by the GUI
         void ImportImages(const std::vector<std::filesystem::path>& imagePaths);
-		void ExtractFeatures();
+		void ExtractFeatures(int featDensity);
 		void MatchImages(); // probably deprecated
 		void SparseReconstruction(); // changing tabs to "Sparse Reconstruction"
 

@@ -295,7 +295,34 @@ namespace sfm::algorithm
        //cv::Ptr<cv::SIFT> sift = cv::SIFT::create(0, 3, 0.04, 12, 2.0, true); // low
        //cv::Ptr<cv::SIFT> sift = cv::SIFT::create(0, 3, 0.08, 14, 2.4, true); // very low
 
-        auto sift = cv::SIFT::create();
+        //auto sift = cv::SIFT::create();
+        //cv::Ptr<cv::SIFT> sift = cv::SIFT::create(0, 3, 0.01, 12, 1.6, true); // high
+        //cv::Ptr<cv::SIFT> sift = cv::SIFT::create(0, 3, 0.04, 12, 2.0, true); // low
+        //cv::Ptr<cv::SIFT> sift = cv::SIFT::create(0, 3, 0.08, 14, 2.4, true); // very low
+
+        cv::Ptr<cv::SIFT> sift;
+
+        switch (params_.density) {
+        case FeatureDensity::LO:
+            sift = cv::SIFT::create(0, 3, 0.04, 12, 2.0, true);
+            break;
+
+        case FeatureDensity::MID:
+            sift = cv::SIFT::create(0, 3, 0.01, 10, 1.6, true);
+            break;
+
+        case FeatureDensity::HI:
+            sift = cv::SIFT::create(0, 3, 0.01, 12, 1.6, true);
+            break;
+
+        case FeatureDensity::DEF:
+            sift = cv::SIFT::create();
+            break;
+
+        default :
+            sift = cv::SIFT::create();
+            break;
+        }
 
         sift->detectAndCompute(
             image,

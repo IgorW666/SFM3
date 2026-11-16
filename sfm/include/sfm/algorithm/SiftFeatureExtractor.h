@@ -6,7 +6,7 @@
 namespace sfm::algorithm
 {
     /*
-    struct PopsiftTransform // to chyba bedzie do zmiany
+    struct PopsiftTransform // remnant of the CUDA implementation, dont delete !!!
     {
         double scale = 1.0;
         bool rotatedCW = false;
@@ -14,19 +14,15 @@ namespace sfm::algorithm
         int originalHeight = 0;
         cv::Mat img;
     };
-
-    enum class FeatureDensity // to chyba bedzie do przeniesienia gdzies "wyzej"
-    {
-        LO,
-        MID,
-        HI,
-        DEF
-    };
     */
 
     class SiftFeatureExtractor : public FeatureExtractor
     {
     public:
+
+        explicit SiftFeatureExtractor(FeatureExtractorParams params) : FeatureExtractor(params) {}
+
         data::FeatureSet Extract(const cv::Mat& image) override;
+
     };
 }

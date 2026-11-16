@@ -7,7 +7,7 @@ namespace cv
     class Mat;
 }
 
-// Base class for image loaders, can be implemented using OpenCV, Qt, or any other library.
+// base class for image loaders, can be implemented using OpenCV, Qt, or any other library.
 
 namespace sfm::algorithm
 {
