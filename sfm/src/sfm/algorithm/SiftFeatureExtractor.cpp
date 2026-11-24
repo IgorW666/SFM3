@@ -286,7 +286,6 @@ namespace sfm::algorithm
 #else
     data::FeatureSet SiftFeatureExtractor::Extract(const cv::Mat& image)
     {
-
         data::FeatureSet result;    
 
         //const int maxFeats = 15'000;
@@ -313,11 +312,11 @@ namespace sfm::algorithm
             break;
 
         case FeatureDensity::MID:
-            sift = cv::SIFT::create(0, 3, 0.01, 10, 1.6, true);
+            sift = cv::SIFT::create(0, 3, 0.01, 10, 1.6, true); // norm
             break;
 
         case FeatureDensity::HI:
-            sift = cv::SIFT::create(0, 3, 0.01, 12, 1.6, true);
+            sift = cv::SIFT::create(0, 3, 0.01, 12, 1.6, true); // high
             break;
 
         case FeatureDensity::DEF:

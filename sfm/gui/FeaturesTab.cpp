@@ -1,7 +1,5 @@
 #include <sfm/gui/FeaturesTab.h>
 
-#include <iostream> // dbg, remove later
-
 FeaturesTab::FeaturesTab(sfm::app::SfMApplication& app, QWidget* parent) : 
 	m_application(app),
     QWidget(parent)

@@ -71,13 +71,11 @@ namespace sfm::algorithm
 		}
 
 		// Bounds for distortion coefficients (k1,k2,p1,p2,k3)
-		//problem.SetParameterLowerBound(data.intrinsics, 4, -1.0);
-		//problem.SetParameterUpperBound(data.intrinsics, 4, 1.0);		
+		// problem.SetParameterLowerBound(data.intrinsics, 4, -1.0);
+		// problem.SetParameterUpperBound(data.intrinsics, 4, 1.0);
 		 
 		for (const auto& view : project.views) {
-
 			if (!view.second.registered) continue;
-
 			if (view.second.pose.locked) {
 				problem.SetParameterBlockConstant(ceresCams.at(view.second.cameraId).data());
 			}
