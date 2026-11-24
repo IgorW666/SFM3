@@ -1,13 +1,6 @@
-//#include "stdafx.h"
-
 #include <sfm/gui/FeaturesTab.h>
 
-//#include <QPushButton>
-//#include <QVBoxLayout>
-//#include <QLabel>
-//#include <QListWidget>
-//#include <QHBoxLayout>
-//#include <QComboBox>
+#include <iostream> // dbg, remove later
 
 FeaturesTab::FeaturesTab(sfm::app::SfMApplication& app, QWidget* parent) : 
 	m_application(app),
@@ -39,7 +32,7 @@ FeaturesTab::FeaturesTab(sfm::app::SfMApplication& app, QWidget* parent) :
 	m_featDensityComboBox->addItem("HIGH");
     m_featDensityComboBox->addItem("DEFAULT"); // default
 
-    // Filters
+    // filters
 	m_imageFilterComboBox = new QComboBox(m_sidebar);
 	auto* imageFilterLabel = new QLabel("Image Filter:", m_sidebar);
 	sidebarLayout->addWidget(imageFilterLabel);
@@ -47,6 +40,18 @@ FeaturesTab::FeaturesTab(sfm::app::SfMApplication& app, QWidget* parent) :
 
 	m_imageFilterComboBox->addItem("CLAHE"); // default
 	m_imageFilterComboBox->addItem("NONE");
+
+    // max feats
+    m_maxFeatsCheckBox = new QCheckBox(m_sidebar);
+    auto* maxFeatsLabel = new QLabel("Max Features Limit:", m_sidebar);
+    m_maxFeatsSpinBox = new QSpinBox(m_sidebar);
+    sidebarLayout->addWidget(maxFeatsLabel);
+    sidebarLayout->addWidget(m_maxFeatsCheckBox);
+    sidebarLayout->addWidget(m_maxFeatsSpinBox);
+
+    m_maxFeatsSpinBox->setEnabled(false);
+    m_maxFeatsSpinBox->setMaximum(1'000'000); // thats actually not that much
+    m_maxFeatsSpinBox->setValue(10'000); // 10k was ok and pretty fast. 12.5k was a strong prior
 
     sidebarLayout->addStretch();
 
@@ -71,6 +76,7 @@ FeaturesTab::FeaturesTab(sfm::app::SfMApplication& app, QWidget* parent) :
     mainLayout->addWidget(m_bottomPanel);
 
 	connect(m_extractFeaturesButton, &QPushButton::clicked, this, &FeaturesTab::OnExtractBtnClicked);
+    connect(m_maxFeatsCheckBox, &QCheckBox::checkStateChanged, this, &FeaturesTab::OnMaxFeatsCheckboxStateChanged);
 
     {
         m_featDensityComboBox->setCurrentIndex(3); // set DEFAULT
@@ -97,10 +103,17 @@ void FeaturesTab::RefreshViewList()
 void FeaturesTab::OnExtractBtnClicked()
 {
     int featDensity = m_featDensityComboBox->currentIndex();
-    int descType = m_descTypeComboBox->currentIndex();
-    int imgFilter = m_imageFilterComboBox->currentIndex();
+    int descType = m_descTypeComboBox->currentIndex();          // unused
+    int imgFilter = m_imageFilterComboBox->currentIndex();      // unused
+    int maxFeats = -1;
 
-	m_application.ExtractFeatures(featDensity);
+    if (m_maxFeatsCheckBox->isChecked()) maxFeats = m_maxFeatsSpinBox->value();
+
+	m_application.ExtractFeatures(featDensity, maxFeats);
 
 	RefreshViewList();
+}
+
+void FeaturesTab::OnMaxFeatsCheckboxStateChanged() {
+    m_maxFeatsCheckBox->isChecked() ? m_maxFeatsSpinBox->setEnabled(true) : m_maxFeatsSpinBox->setEnabled(false);
 }

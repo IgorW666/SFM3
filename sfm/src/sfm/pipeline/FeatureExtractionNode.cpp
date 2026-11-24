@@ -18,6 +18,8 @@ namespace sfm::pipeline
     {
     }
 
+    // for openMP repack id/image into std::vector and iterate with a regular for loop with #pragma omp parallel for schedule dynamic
+    // if openCV extractors have ocl version load the images with openMP and extract with ocl in a separate loop
     void FeatureExtractionNode::Execute(PipelineContext& context)
     {
         auto& project = context.Project();
@@ -43,8 +45,6 @@ namespace sfm::pipeline
 			project.images[id].height = img.rows;
         }
     }
-
-
 }
 
 

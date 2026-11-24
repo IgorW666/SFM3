@@ -518,9 +518,13 @@ namespace sfm::pipeline
             pnpInliers,
             cv::SOLVEPNP_ITERATIVE);
 
+        // Ok so this happens sometimes. I don't have a better idea then to assign the missing camera pose
+        // with the "last" camera pose. Until I find a better solution this will be the "exception handling" here
+
         if (!success || pnpInliers.rows < 4) {
             std::cout << "estimateCamPosePnP: PnP failed\n";
-            return;
+            // fill "this" camera pose with the "last" camera pose and print a warning. 
+            return; 
         }
 
         std::cout << "estimateCamPosePnP: PnP inliers: " << pnpInliers.rows << "\n";

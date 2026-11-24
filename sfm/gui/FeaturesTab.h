@@ -7,6 +7,8 @@
 #include <QLabel>
 #include <QListWidget>
 #include <QHBoxLayout>
+#include <QCheckBox>
+#include <QSpinBox>
 
 #include <sfm/app/SfmApp.h>
 
@@ -21,6 +23,7 @@ public:
 
 private slots:
     void OnExtractBtnClicked();
+    void OnMaxFeatsCheckboxStateChanged();
 
 private:
     sfm::app::SfMApplication& m_application;
@@ -32,6 +35,9 @@ private:
     QComboBox* m_descTypeComboBox = nullptr;
     QComboBox* m_featDensityComboBox = nullptr;
 	QComboBox* m_imageFilterComboBox = nullptr;
+
+    QCheckBox* m_maxFeatsCheckBox = nullptr;
+    QSpinBox* m_maxFeatsSpinBox = nullptr;
 
     QListWidget* m_viewList = nullptr;
 

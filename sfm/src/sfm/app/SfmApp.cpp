@@ -9,12 +9,45 @@
 #include <sfm/algorithm/SiftFeatureExtractor.h>
 #include <sfm/algorithm/FeatureMatcherSIFTCpu.h>
 
+// check for openCL
+#include <opencv2/core/ocl.hpp> // opencl
+#include <iostream>             // ...
+
+void checkOpenCL()
+{
+    //cv::ocl::setUseOpenCL(true);
+
+    std::cout << "Have OpenCL: "
+        << cv::ocl::haveOpenCL() << '\n';
+    std::cout << "Use OpenCL: "
+        << cv::ocl::useOpenCL() << '\n';
+    if (cv::ocl::haveOpenCL())
+    {
+        cv::ocl::Context context;
+        if (context.create(cv::ocl::Device::TYPE_GPU))
+        {
+            for (size_t i = 0; i < context.ndevices(); ++i)
+            {
+                cv::ocl::Device device = context.device(i);
+
+                std::cout << "Device: " << device.name() << '\n';
+                std::cout << "Vendor: " << device.vendorName() << '\n';
+                std::cout << "Version: " << device.version() << '\n';
+            }
+        }
+    }
+    std::cout << cv::getBuildInformation() << '\n';
+}
+
+
+
 // "Controllers" ... sort of
 
 sfm::app::SfMApplication::SfMApplication() :
     m_project()
     , m_context(m_project) // initialize PipelineContext with the owned Project
-{
+{    
+    checkOpenCL();
 }
 
 const sfm::project::Project& sfm::app::SfMApplication::Project() const
@@ -35,7 +68,7 @@ void sfm::app::SfMApplication::ImportImages(const std::vector<std::filesystem::p
 	node.Execute(m_context);
 }
 
-void sfm::app::SfMApplication::ExtractFeatures(int featDensity)
+void sfm::app::SfMApplication::ExtractFeatures(int featDensity, int maxFeats)
 {
 
     algorithm::FeatureExtractorParams params;
@@ -56,6 +89,8 @@ void sfm::app::SfMApplication::ExtractFeatures(int featDensity)
     default : params.density = algorithm::FeatureDensity::DEF;
         break;
     }
+
+    if (maxFeats > 0) params.maxFeats = maxFeats;
 
     auto extractor = algorithm::SiftFeatureExtractor(params);
     auto imageLoader = algorithm::ImageLoaderCV();

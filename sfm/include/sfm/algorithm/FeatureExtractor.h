@@ -18,6 +18,7 @@ namespace sfm::algorithm
 
     struct FeatureExtractorParams {
         FeatureDensity density = FeatureDensity::DEF;
+        int maxFeats = -1;
     };
 
     class FeatureExtractor
