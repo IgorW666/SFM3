@@ -19,8 +19,10 @@ void checkOpenCL()
 
     std::cout << "Have OpenCL: "
         << cv::ocl::haveOpenCL() << '\n';
+
     std::cout << "Use OpenCL: "
         << cv::ocl::useOpenCL() << '\n';
+
     if (cv::ocl::haveOpenCL())
     {
         cv::ocl::Context context;
@@ -36,7 +38,7 @@ void checkOpenCL()
             }
         }
     }
-    std::cout << cv::getBuildInformation() << '\n';
+    //std::cout << cv::getBuildInformation() << '\n';
 }
 
 

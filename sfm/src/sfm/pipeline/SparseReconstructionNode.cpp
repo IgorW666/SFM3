@@ -248,9 +248,7 @@ namespace sfm::pipeline
         return lId;
     }
 
-    using MatchBatch = std::pair<
-        sfm::data::ViewId,
-        std::vector<cv::DMatch>>;
+    using MatchBatch = std::pair<sfm::data::ViewId, std::vector<cv::DMatch>>;
 
     static bool mergeView(
         const sfm::data::ViewId& newViewId,
@@ -258,30 +256,23 @@ namespace sfm::pipeline
         sfm::project::Project& project)
     {
         const auto newFeaturesIt = project.features.find(newViewId);
-        if (newFeaturesIt == project.features.end())
-            return false;
+        if (newFeaturesIt == project.features.end()) return false;
 
         const size_t newFeatureCount = newFeaturesIt->second.keypoints.size();
 
-        // Maps each unambiguous existing observation to its landmark.
-        std::unordered_map<
-            sfm::data::ViewId,
-            std::unordered_map<sfm::data::FeatureId, sfm::data::LandmarkId>>
-            observationToLandmark;
+        // maps each unambiguous existing observation to its landmark
+        std::unordered_map<sfm::data::ViewId, std::unordered_map<sfm::data::FeatureId, sfm::data::LandmarkId>> observationToLandmark;
 
-        // An observation already associated with multiple landmarks is ambiguous.
+        // an observation already associated with multiple landmarks is ambiguous
         std::unordered_set<uint64_t> ambiguousObservations;
 
-        // Landmarks and features already associated with the new view.
+        // landmarks and features already associated with the new view
         std::unordered_set<sfm::data::LandmarkId> landmarksAlreadyInNewView;
         std::vector<uint8_t> claimedNewFeatures(newFeatureCount, 0);
 
-        const auto observationKey = [](
-            sfm::data::ViewId viewId,
-            sfm::data::FeatureId featureId) -> uint64_t
+        const auto observationKey = [](sfm::data::ViewId viewId, sfm::data::FeatureId featureId) -> uint64_t
             {
-                return (static_cast<uint64_t>(viewId) << 32) |
-                    static_cast<uint64_t>(featureId);
+                return (static_cast<uint64_t>(viewId) << 32) | static_cast<uint64_t>(featureId);
             };
 
         for (const auto& [landmarkId, landmark] : project.landmarks)
@@ -291,21 +282,15 @@ namespace sfm::pipeline
                 if (observation.viewId == newViewId)
                 {
                     landmarksAlreadyInNewView.insert(landmarkId);
-
-                    if (observation.featureId < newFeatureCount)
-                        claimedNewFeatures[observation.featureId] = 1;
-
+                    if (observation.featureId < newFeatureCount) claimedNewFeatures[observation.featureId] = 1;
                     continue;
                 }
 
-                const uint64_t key =
-                    observationKey(observation.viewId, observation.featureId);
+                const uint64_t key = observationKey(observation.viewId, observation.featureId);
 
-                if (ambiguousObservations.find(key) != ambiguousObservations.end())
-                    continue;
+                if (ambiguousObservations.find(key) != ambiguousObservations.end())  continue;
 
-                auto& featuresForView =
-                    observationToLandmark[observation.viewId];
+                auto& featuresForView = observationToLandmark[observation.viewId];
 
                 const auto existing = featuresForView.find(observation.featureId);
                 if (existing == featuresForView.end())
@@ -320,16 +305,9 @@ namespace sfm::pipeline
             }
         }
 
-        // only accept associations that are unique in both directions.
-        std::unordered_map<
-            sfm::data::LandmarkId,
-            std::unordered_set<sfm::data::FeatureId>>
-            landmarkClaims;
-
-        std::unordered_map<
-            sfm::data::FeatureId,
-            std::unordered_set<sfm::data::LandmarkId>>
-            featureClaims;
+        // only accept associations that are unique in both directions
+        std::unordered_map<sfm::data::LandmarkId, std::unordered_set<sfm::data::FeatureId>> landmarkClaims;
+        std::unordered_map<sfm::data::FeatureId, std::unordered_set<sfm::data::LandmarkId>> featureClaims;
 
         for (const auto& [sourceViewId, sourceMatches] : matches)
         {
@@ -343,40 +321,30 @@ namespace sfm::pipeline
                 continue;
             }
 
-            const auto sourceObservationIt =
-                observationToLandmark.find(sourceViewId);
+            const auto sourceObservationIt = observationToLandmark.find(sourceViewId);
 
-            if (sourceObservationIt == observationToLandmark.end())
-                continue;
+            if (sourceObservationIt == observationToLandmark.end()) continue;
 
             for (const auto& match : sourceMatches)
             {
-                if (match.queryIdx < 0 || match.trainIdx < 0)
-                    continue;
+                if (match.queryIdx < 0 || match.trainIdx < 0) continue;
 
-                const size_t sourceFeatureIndex =
-                    static_cast<size_t>(match.queryIdx);
-                const size_t newFeatureIndex =
-                    static_cast<size_t>(match.trainIdx);
+                const size_t sourceFeatureIndex = static_cast<size_t>(match.queryIdx);
+                const size_t newFeatureIndex = static_cast<size_t>(match.trainIdx);
 
-                if (sourceFeatureIndex >= sourceFeaturesIt->second.keypoints.size() ||
-                    newFeatureIndex >= newFeatureCount)
+                if (sourceFeatureIndex >= sourceFeaturesIt->second.keypoints.size() || newFeatureIndex >= newFeatureCount)
                 {
                     continue;
                 }
 
-                const auto landmarkIt = sourceObservationIt->second.find(
-                    static_cast<sfm::data::FeatureId>(sourceFeatureIndex));
+                const auto landmarkIt = sourceObservationIt->second.find(static_cast<sfm::data::FeatureId>(sourceFeatureIndex));
 
-                if (landmarkIt == sourceObservationIt->second.end())
-                    continue;
+                if (landmarkIt == sourceObservationIt->second.end()) continue;
 
                 const sfm::data::LandmarkId landmarkId = landmarkIt->second;
-                const sfm::data::FeatureId newFeatureId =
-                    static_cast<sfm::data::FeatureId>(newFeatureIndex);
+                const sfm::data::FeatureId newFeatureId = static_cast<sfm::data::FeatureId>(newFeatureIndex);
 
-                if (landmarksAlreadyInNewView.find(landmarkId) !=
-                    landmarksAlreadyInNewView.end())
+                if (landmarksAlreadyInNewView.find(landmarkId) != landmarksAlreadyInNewView.end())
                 {
                     continue;
                 }
@@ -390,8 +358,7 @@ namespace sfm::pipeline
 
         for (const auto& [landmarkId, claimedFeatures] : landmarkClaims)
         {
-            if (claimedFeatures.size() != 1)
-                continue;
+            if (claimedFeatures.size() != 1) continue;
 
             const sfm::data::FeatureId featureId = *claimedFeatures.begin();
             const auto featureClaimIt = featureClaims.find(featureId);
@@ -419,15 +386,13 @@ namespace sfm::pipeline
         sfm::data::LandmarkId nextLandmarkId = 0;
         for (const auto& [landmarkId, landmark] : project.landmarks)
         {
-            if (landmarkId >= nextLandmarkId)
-                nextLandmarkId = landmarkId + 1;
+            if (landmarkId >= nextLandmarkId) nextLandmarkId = landmarkId + 1;
         }
 
         uint32_t addedCount = 0;
         for (size_t featureIndex = 0; featureIndex < newFeatureCount; ++featureIndex)
         {
-            if (claimedNewFeatures[featureIndex])
-                continue;
+            if (claimedNewFeatures[featureIndex]) continue;
 
             sfm::data::Landmark landmark;
             landmark.id = nextLandmarkId++;
@@ -441,8 +406,7 @@ namespace sfm::pipeline
             ++addedCount;
         }
 
-        std::cout << "Updated: " << acceptedAssociations.size()
-            << " landmarks\n";
+        std::cout << "Updated: " << acceptedAssociations.size() << " landmarks\n";
         std::cout << "Added: " << addedCount << " new landmarks\n";
 
         return true;
@@ -456,6 +420,8 @@ namespace sfm::pipeline
         std::vector<cv::Point2d> imagePoints;
 
         sfm::data::ViewId qvId = static_cast<sfm::data::ViewId>(cId);
+
+        cv::Mat zeroDist = cv::Mat::zeros(5, 1, CV_64F);
 
         for (const auto& lm : project.landmarks) {
 
@@ -493,9 +459,7 @@ namespace sfm::pipeline
         if (objectPoints.size() < 4) { // not sure if this is the right amount
             std::cout << "estimateCamPosePnP: not enough points to run PnP\n";
             return;
-        }
-
-        cv::Mat zeroDist = cv::Mat::zeros(5, 1, CV_64F);
+        }        
 
         //    InputArray objectPoints, InputArray imagePoints,
         //    InputArray cameraMatrix, InputArray distCoeffs,
@@ -503,7 +467,6 @@ namespace sfm::pipeline
         //    bool useExtrinsicGuess = false, int iterationsCount = 100,
         //    float reprojectionError = 8.0, double confidence = 0.99,
         //    OutputArray inliers = noArray(), int flags = SOLVEPNP_ITERATIVE );
-
         const bool success = cv::solvePnPRansac(
             objectPoints,
             imagePoints,
@@ -511,16 +474,15 @@ namespace sfm::pipeline
             zeroDist,
             estimatedRotationVec,
             estimatedTranslation,
-            false,
-            100,
+            false, // use extrinsics guess - this could also be used with "last" cam pose
+            1000,   // was 100
             8.0f,
             0.99,
             pnpInliers,
-            cv::SOLVEPNP_ITERATIVE);
+            cv::SOLVEPNP_SQPNP); // cv::SOLVEPNP_ITERATIVE , cv::SOLVEPNP_SQPNP
 
         // Ok so this happens sometimes. I don't have a better idea then to assign the missing camera pose
         // with the "last" camera pose. Until I find a better solution this will be the "exception handling" here
-
         if (!success || pnpInliers.rows < 4) {
             std::cout << "estimateCamPosePnP: PnP failed\n";
             // fill "this" camera pose with the "last" camera pose and print a warning. 
@@ -548,15 +510,14 @@ namespace sfm::pipeline
         view.registered = true;
     }
 
-    void retriangulateAllLandmarks(sfm::project::Project& project, bool notReconstructedOnly = true) {
+    void retriangulateAllLandmarks(sfm::project::Project& project/*, bool notReconstructedOnly = true*/) {
         for (auto& lm : project.landmarks) {
-            if (notReconstructedOnly) {
-                if (lm.second.reconstructed) continue;
-            }
+            //if (notReconstructedOnly) {
+            //    if (lm.second.reconstructed) continue;
+            //}
             sfm::algorithm::retriangulateLandmark(lm.second, project);
         }
     }
-
 
     static std::vector<std::pair<sfm::data::LandmarkId, double>> calcReprojectionError(sfm::project::Project& project)
     {
@@ -600,7 +561,6 @@ namespace sfm::pipeline
 
                 // no distortion
                 const double u = cam.K.at<double>(0, 0) * x + cam.K.at<double>(0, 1) * y + cam.K.at<double>(0, 2);
-
                 const double v = cam.K.at<double>(1, 0) * x + cam.K.at<double>(1, 1) * y + cam.K.at<double>(1, 2);
 
                 const double dx = kp.pt.x - u;
@@ -609,8 +569,7 @@ namespace sfm::pipeline
                 lmSquaredError += dx * dx + dy * dy;
             }
 
-            const double lmRms = std::sqrt(
-                lmSquaredError / lm.observations.size());
+            const double lmRms = std::sqrt(lmSquaredError / lm.observations.size());
 
             globalRMS += lmRms;
             denom++;
@@ -647,7 +606,7 @@ namespace sfm::pipeline
         const cv::Mat cameraCenter =
             -cameraToWorldRotation * translation;
 
-        // Frustum dimensions are in reconstruction-world units.
+        // frustum dimensions are in reconstruction-world units.
         constexpr double frustumDepth = 0.1;
         constexpr double halfWidth = 0.05;
         constexpr double halfHeight = 0.04;
@@ -768,7 +727,7 @@ namespace sfm::pipeline
 
                 auto lmRe = calcReprojectionError(project); // dbg
 
-                retriangulateAllLandmarks(project, false);
+                retriangulateAllLandmarks(project);
 
                 lmRe = calcReprojectionError(project); // dbg
 

@@ -1,6 +1,7 @@
 #include <iostream>
 
 #include <sfm/algorithm/SiftFeatureExtractor.h>
+#include <sfm/algorithm/Timer.h>
 
 #include <opencv2/features2d.hpp>
 #include <opencv2/imgcodecs.hpp>
@@ -286,20 +287,12 @@ namespace sfm::algorithm
 #else
     data::FeatureSet SiftFeatureExtractor::Extract(const cv::Mat& image)
     {
+        Timer t("");
+
         data::FeatureSet result;    
-
-        //const int maxFeats = 15'000;
-
-       // copy from SFM_2.5
-       //cv::Ptr<cv::SIFT> sift = cv::SIFT::create(0, 3, 0.04, 10, 1.6, true); // default + true
-       //cv::Ptr<cv::SIFT> sift = cv::SIFT::create(); // hmm
-       //cv::Ptr<cv::SIFT> sift = cv::SIFT::create(0, 3, 0.01, 12, 1.6, true); // high
-       //cv::Ptr<cv::SIFT> sift = cv::SIFT::create(0, 3, 0.01, 10, 1.6, true); // norm
-       //cv::Ptr<cv::SIFT> sift = cv::SIFT::create(0, 3, 0.04, 12, 2.0, true); // low
-       //cv::Ptr<cv::SIFT> sift = cv::SIFT::create(0, 3, 0.08, 14, 2.4, true); // very low
-
-        //auto sift = cv::SIFT::create();
+     
         //cv::Ptr<cv::SIFT> sift = cv::SIFT::create(0, 3, 0.01, 12, 1.6, true); // high
+        //cv::Ptr<cv::SIFT> sift = cv::SIFT::create(0, 3, 0.01, 10, 1.6, true); // norm
         //cv::Ptr<cv::SIFT> sift = cv::SIFT::create(0, 3, 0.04, 12, 2.0, true); // low
         //cv::Ptr<cv::SIFT> sift = cv::SIFT::create(0, 3, 0.08, 14, 2.4, true); // very low
 
@@ -328,6 +321,8 @@ namespace sfm::algorithm
             break;
         }
 
+        // sift->setNFeatures(params_.maxFeats); << this only takes response into account
+
         sift->detectAndCompute(
             image,
             cv::noArray(),
@@ -336,7 +331,7 @@ namespace sfm::algorithm
 
         std::cout << "SiftFeatureExtractor extracted: " << result.keypoints.size() << " features\n";
         
-        // Feature limiter: score = size * response, keep top N
+        // feature limiter: score = size * response, keep top N
         if (params_.maxFeats > 0 && static_cast<int>(result.keypoints.size()) > params_.maxFeats)
         {
             // Create index-score pairs
@@ -349,7 +344,7 @@ namespace sfm::algorithm
                 indexScores.push_back({ static_cast<int>(i), score });
             }
 
-            // Sort by score in descending order
+            // sort by score in descending order
             std::sort(
                 indexScores.begin(),
                 indexScores.end(),
@@ -358,7 +353,6 @@ namespace sfm::algorithm
                     return a.second > b.second;
                 });
 
-            // Keep only top maxFeats and filter both keypoints and descriptors
             std::vector<cv::KeyPoint> filteredKeypoints;
             filteredKeypoints.reserve(params_.maxFeats);
 
@@ -369,14 +363,13 @@ namespace sfm::algorithm
                 int origIdx = indexScores[i].first;
                 filteredKeypoints.push_back(result.keypoints[origIdx]);
 
-                // Copy descriptor row from original to filtered matrix
                 result.descriptors.row(origIdx).copyTo(filteredDescriptors.row(i));
             }
 
             result.keypoints = std::move(filteredKeypoints);
             result.descriptors = std::move(filteredDescriptors);
 
-            std::cout << "Limited to " << params_.maxFeats << " keypoints.\n";
+            std::cout << "Limited to " << params_.maxFeats << " keypoints.  "; // no new line because of the timer
         }
 
         return result;
