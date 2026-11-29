@@ -7,7 +7,7 @@
 
 namespace sfm::algorithm
 {   
-        
+     /*
     double SimpleBundleAdjustment::Run(const BundleAdjustmentParams& params, sfm::project::Project& project)
     {
 		ceres::Problem problem;
@@ -117,10 +117,10 @@ namespace sfm::algorithm
 		}
 
         return 0.0; // extract rms from ceres oooooor calculate your own
-    }
+    }*/
 	
 
-/*
+
 double SimpleBundleAdjustment::Run(const BundleAdjustmentParams& params, sfm::project::Project& project)
 {
 	ceres::Problem problem;
@@ -241,6 +241,6 @@ double SimpleBundleAdjustment::Run(const BundleAdjustmentParams& params, sfm::pr
 	}
 
 	return 0.0; // extract rms from ceres oooooor calculate your own
-}*/
+}
 
 }
