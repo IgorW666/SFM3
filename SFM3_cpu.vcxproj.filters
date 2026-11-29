@@ -128,6 +128,9 @@
     <ClCompile Include="sfm\src\sfm\algorithm\FeatureMatcherSIFTOcl.cpp">
       <Filter>Source Files\algorithm</Filter>
     </ClCompile>
+    <ClCompile Include="sfm\src\sfm\algorithm\FeatureMatchesFilterGMS.cpp">
+      <Filter>Source Files\algorithm</Filter>
+    </ClCompile>
   </ItemGroup>
   <ItemGroup>
     <QtMoc Include="SFM3.h">
@@ -256,6 +259,12 @@
       <Filter>Header Files\algorithm</Filter>
     </ClInclude>
     <ClInclude Include="sfm\include\sfm\algorithm\FeatureMatcherSIFTOcl.h">
+      <Filter>Header Files\algorithm</Filter>
+    </ClInclude>
+    <ClInclude Include="sfm\include\sfm\algorithm\FeatureMatchesFilterGMS.h">
+      <Filter>Header Files\algorithm</Filter>
+    </ClInclude>
+    <ClInclude Include="sfm\include\sfm\algorithm\IFeatureMatchesFilter.h">
       <Filter>Header Files\algorithm</Filter>
     </ClInclude>
   </ItemGroup>

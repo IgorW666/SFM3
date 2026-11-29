@@ -65,7 +65,7 @@ namespace sfm::algorithm
     };
 
 
-    struct SimpleReprojectionErrorCF
+    struct SimpleReprojectionErrorCF // constant F(ocal)
     {
         SimpleReprojectionErrorCF(double observed_x, double observed_y,
             double cx, double cy)

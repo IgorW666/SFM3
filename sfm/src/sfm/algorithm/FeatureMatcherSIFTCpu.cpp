@@ -1,20 +1,18 @@
 #pragma once
 #include <sfm/algorithm/FeatureMatcherSIFTCpu.h>
-#include <opencv2/features2d.hpp>
 #include <sfm/algorithm/Timer.h>
 
-#include <opencv2/core/ocl.hpp> // for cv::ocl test
-//#include <opencv2/xfeatures2d.hpp>  // contrib module for GMS << build the contrib module
+#include <opencv2/features2d.hpp>
+#include <opencv2/core/ocl.hpp>
 
 #include <limits>
 #include <vector>
 #include <iostream>
 
-// using openCV BF matcher with additional LUT to filter out ambiguous matches
+// openCV BF matcher with additional LUT to filter out ambiguous matches
 
 namespace sfm::algorithm
-{
-    
+{    
     std::vector<cv::DMatch> FeatureMatcherSIFTCpu::Match(
         const data::FeatureSet& fs1,
         const data::FeatureSet& fs2,
@@ -78,12 +76,13 @@ namespace sfm::algorithm
 
         std::cout << "FeatureMatcherOcl found: " << matches.size() << " in nodes: " << cId1 << " -> " << cId2 << "  ";
 
-        descriptors1.release();
-        descriptors2.release();
+        //descriptors1.release();
+        //descriptors2.release();
+
+        cv::ocl::finish(); // this shouldn't be necessary
 
         return matches;
-    }
-    
+    }    
     
     /*std::vector<cv::DMatch> FeatureMatcherSIFTCpu::Match(
         const data::FeatureSet& fs1,

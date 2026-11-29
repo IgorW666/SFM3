@@ -4,6 +4,7 @@
 #include <sfm/algorithm/Timer.h>
 #include <sfm/algorithm/Triangulation.h>
 #include <sfm/algorithm/SimpleBundleAdjustment.h>
+#include <sfm/algorithm/FeatureMatchesFilterGMS.h>
 
 #include <opencv2/opencv.hpp> // temporary. heavy code should be moved to sfm::algorithm
 #include <fstream>
@@ -11,7 +12,7 @@
 #include <optional> // temporary for testing
 #include <filesystem>
 
-using GlobalLandmarkId = uint32_t;
+//using GlobalLandmarkId = uint32_t;
 
 // sfm::pipeline should only see high level abstractions
 namespace sfm::pipeline
@@ -21,7 +22,7 @@ namespace sfm::pipeline
     {
     }
 
-    static cv::Mat buildCameraMatrixFromFocalRatio(double imgW, double imgH, double ratio) {
+    static cv::Mat buildCameraMatrixFromFocalRatio(double imgW, double imgH, double ratio) {  // const, const, const
         cv::Mat K = cv::Mat::eye(3, 3, CV_64FC1);
         double biggerSide = std::max(imgH, imgW);
         K.at<double>(0, 0) = biggerSide * ratio; // fx
@@ -250,6 +251,7 @@ namespace sfm::pipeline
 
     using MatchBatch = std::pair<sfm::data::ViewId, std::vector<cv::DMatch>>;
 
+
     static bool mergeView(
         const sfm::data::ViewId& newViewId,
         const std::vector<MatchBatch>& matches,
@@ -447,6 +449,12 @@ namespace sfm::pipeline
             // could check if xyz components = 0 but thats not really an indicator here
             cv::Point3d p3d = { lm.second.xyz[0], lm.second.xyz[1], lm.second.xyz[2] };
 
+            // dbg check. set on 29.11.2026. If this never shows, delete it after some time !!!
+            if (lm.second.xyz[0] == 0.0 && lm.second.xyz[0] == 0.0 && lm.second.xyz[0] == 0.0) {
+                std::cout << "estimateCamPosePnP: [0,0,0] 3d point found !!!\n";
+                bool wait = 1;
+            }
+
             objectPoints.push_back(p3d);
             imagePoints.push_back(p2d);
         }
@@ -481,8 +489,10 @@ namespace sfm::pipeline
             pnpInliers,
             cv::SOLVEPNP_SQPNP); // cv::SOLVEPNP_ITERATIVE , cv::SOLVEPNP_SQPNP
 
-        // Ok so this happens sometimes. I don't have a better idea then to assign the missing camera pose
+        // Ok so this happens sometimes...
+        // Idea1: I don't have a better idea then to assign the missing camera pose
         // with the "last" camera pose. Until I find a better solution this will be the "exception handling" here
+        // Idea2: estimate cam pose from matches like in the first pair and transform it to fit reconstruction coords 
         if (!success || pnpInliers.rows < 4) {
             std::cout << "estimateCamPosePnP: PnP failed\n";
             // fill "this" camera pose with the "last" camera pose and print a warning. 
@@ -510,11 +520,8 @@ namespace sfm::pipeline
         view.registered = true;
     }
 
-    void retriangulateAllLandmarks(sfm::project::Project& project/*, bool notReconstructedOnly = true*/) {
-        for (auto& lm : project.landmarks) {
-            //if (notReconstructedOnly) {
-            //    if (lm.second.reconstructed) continue;
-            //}
+    void retriangulateAllLandmarks(sfm::project::Project& project) {
+        for (auto& lm : project.landmarks) {            
             sfm::algorithm::retriangulateLandmark(lm.second, project);
         }
     }
@@ -603,8 +610,7 @@ namespace sfm::pipeline
         translation = translation.reshape(1, 3);
 
         const cv::Mat cameraToWorldRotation = rotation.t();
-        const cv::Mat cameraCenter =
-            -cameraToWorldRotation * translation;
+        const cv::Mat cameraCenter = -cameraToWorldRotation * translation;
 
         // frustum dimensions are in reconstruction-world units.
         constexpr double frustumDepth = 0.1;
@@ -659,9 +665,9 @@ namespace sfm::pipeline
 
         int ctr = 0;
 
-        viewGraph_ = initSequentialRecon(project);
+        const bool filterGMS = true;
 
-        ctr = 0;
+        viewGraph_ = initSequentialRecon(project);
 
         for (auto& node : viewGraph_.GetNodes())
         {
@@ -681,49 +687,112 @@ namespace sfm::pipeline
 
             if (ctr == 0)
             {
-                matches.emplace_back(fromViewId, matcher_.Match(fromFeats, toFeats, fromViewId, toViewId));
+                //matches.emplace_back(fromViewId, matcher_.Match(fromFeats, toFeats, fromViewId, toViewId));
+
+                MatchBatch localBM;
+                localBM.first = fromViewId;
+                localBM.second = matcher_.Match(fromFeats, toFeats, fromViewId, toViewId);
+
+                if (filterGMS) {
+                    sfm::algorithm::FeatureMatchesFilteringParams fmfGMSParams;
+
+                    fmfGMSParams.img1Size = {
+                        project.images.at(project.views.at(fromViewId).cameraId).width,
+                        project.images.at(project.views.at(fromViewId).cameraId).height
+                    };
+                  fmfGMSParams.img2Size = { 
+                        project.images.at(project.views.at(toViewId).cameraId).width,
+                       project.images.at(project.views.at(toViewId).cameraId).height
+                    };
+
+                    sfm::algorithm::FeatureMatchesFilterGMS fmfGMS(fmfGMSParams);
+                    fmfGMS.Filter(localBM.second, fromFeats, toFeats);
+                }
+
+                matches.emplace_back(localBM);
             }
 
             for (const auto& view : project.views)
             {
-                if (!view.second.registered)
-                    continue;
+                if (!view.second.registered) continue;
 
                 const sfm::data::ViewId registeredFromViewId = view.second.id;
                 const auto& registeredFromFeatures = project.features.at(registeredFromViewId);
 
-                matches.emplace_back(
-                    registeredFromViewId,
-                    matcher_.Match(
-                        registeredFromFeatures,
-                        toFeats,
-                        registeredFromViewId,
-                        toViewId));
+                MatchBatch localBM;
+                localBM.first = registeredFromViewId;
+                localBM.second = matcher_.Match(registeredFromFeatures, toFeats, registeredFromViewId, toViewId);
+
+                //matches.emplace_back(
+                //    registeredFromViewId,
+                //    matcher_.Match(
+                //        registeredFromFeatures,
+                //        toFeats,
+                //        registeredFromViewId,
+                //        toViewId));
+
+                if (filterGMS) {
+                    sfm::algorithm::FeatureMatchesFilteringParams fmfGMSParams;
+
+                    fmfGMSParams.img1Size = {
+                        project.images.at(project.views.at(registeredFromViewId).cameraId).width,
+                        project.images.at(project.views.at(registeredFromViewId).cameraId).height
+                    };
+                    fmfGMSParams.img2Size = {
+                        project.images.at(project.views.at(toViewId).cameraId).width,
+                        project.images.at(project.views.at(toViewId).cameraId).height
+                    };
+
+                    sfm::algorithm::FeatureMatchesFilterGMS fmfGMS(fmfGMSParams);
+                    fmfGMS.Filter(localBM.second, registeredFromFeatures, toFeats);
+                }
+
+                matches.emplace_back(localBM);
             }
+
+            // limit matches to closest views
+            // for now the closest views will be the ones with most matches            
+            /*const int maxClosestMatches = 3;
+            {
+                std::vector<std::pair<int, int>> viewMatchSize;
+                for (const auto& [vecIdx, matchVec] : matches) {
+                    viewMatchSize.push_back(std::make_pair(matchVec.size(), vecIdx));
+                }
+                std::sort(viewMatchSize.begin(), viewMatchSize.end(), [](const auto& a, const auto& b) { return a.first > b.first; });
+                std::vector<MatchBatch> closestMatches;
+                for (const auto& [matchVecSize, vecIdx] : viewMatchSize) {
+                    closestMatches.push_back(std::move(matches[vecIdx])); // emplace_back ?
+                    if (closestMatches.size() >= maxClosestMatches) break;
+                }
+                matches = std::move(closestMatches);
+            }*/
 
             if (ctr == 0)
             {
-                if (matches.empty() ||
-                    !triangulateFirstPair(
+                if (matches.empty() || !triangulateFirstPair(
                         fromViewId,
                         toViewId,
                         matches.front().second,
                         project))
                 {
                     std::cout << "Fatal error, first pair could not be reconstructed\n";
+                    return;
                 }
             }
             else
             {
                 if (!mergeView(toViewId, matches, project))
                 {
-                    std::cout << "Fatal error, mergeView failed at view: "
-                        << toViewId << "\n";
+                    std::cout << "Fatal error, mergeView failed at view: " << toViewId << "\n";
                 }
+
+                //////////////////////////////////////
+                //retriangulateAllLandmarks(project); // DBG !!! This was not here before. Investigating decreasing PnP inliers !!!
+                //////////////////////////////////////
 
                 // register the view only after pose estimation succeeds.
             
-                estimateCamPosePnP(toViewId, project, false); // view is registered if PnP doesn't fail
+                estimateCamPosePnP(toViewId, project, false); // view is registered if PnP doesn't fail << i think the view registration should happen here, not inside the function
 
                 auto lmRe = calcReprojectionError(project); // dbg
 
@@ -742,6 +811,13 @@ namespace sfm::pipeline
 
                 lmRe = calcReprojectionError(project); // dbg
 
+                ///////////////// !!! DBG !!! //////////////////////////////////////////////////////////////////////////////
+                // This was not here before. Investigating decreasing PnP inliers !!!
+                // It seems that second retriangulation helps alot with the number of PnP inliers in subsequent iterations
+                // It makes the inliers INCREASE instead of DECREASE on crazyhorse so this is probably the right move
+                // I'm leaving it uncommented for now
+                retriangulateAllLandmarks(project); 
+                ///////////////// !!! END !!! //////////////////////////////////////////////////////////////////////////////
             }
 
             for (const auto& [viewId, view] : project.views)
@@ -750,7 +826,7 @@ namespace sfm::pipeline
                     continue;
 
                 const std::filesystem::path poseFileName =
-                    std::filesystem::path("dbg") /
+                    std::filesystem::path("dbg/cams") /
                     ("camera_pose_" + std::to_string(viewId) + ".xyz");
 
                 saveCameraPoseToXYZ(poseFileName, view.pose);

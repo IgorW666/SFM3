@@ -114,6 +114,7 @@
     <ClCompile Include="sfm\gui\ImagesTab.cpp" />
     <ClCompile Include="sfm\gui\SparseReconstructionTab.cpp" />
     <ClCompile Include="sfm\src\sfm\algorithm\FeatureMatcherSIFTOcl.cpp" />
+    <ClCompile Include="sfm\src\sfm\algorithm\FeatureMatchesFilterGMS.cpp" />
     <ClCompile Include="sfm\src\sfm\algorithm\SimpleBundleAdjustment.cpp" />
     <ClCompile Include="sfm\src\sfm\algorithm\FeatureExtractor.cpp" />
     <ClCompile Include="sfm\src\sfm\algorithm\FeatureMatcherSIFTCpu.cpp" />
@@ -135,9 +136,11 @@
   <ItemGroup>
     <QtMoc Include="sfm\gui\SparseReconstructionTab.h" />
     <ClInclude Include="sfm\include\sfm\algorithm\FeatureMatcherSIFTOcl.h" />
+    <ClInclude Include="sfm\include\sfm\algorithm\FeatureMatchesFilterGMS.h" />
     <ClInclude Include="sfm\include\sfm\algorithm\IBundleAdjustment.h" />
     <ClInclude Include="sfm\include\sfm\algorithm\FeatureMatcher.h" />
     <ClInclude Include="sfm\include\sfm\algorithm\FeatureMatcherSIFTCpu.h" />
+    <ClInclude Include="sfm\include\sfm\algorithm\IFeatureMatchesFilter.h" />
     <ClInclude Include="sfm\include\sfm\algorithm\SimpleBundleAdjustment.h" />
     <ClInclude Include="sfm\include\sfm\algorithm\Timer.h" />
     <ClInclude Include="sfm\include\sfm\algorithm\Triangulation.h" />

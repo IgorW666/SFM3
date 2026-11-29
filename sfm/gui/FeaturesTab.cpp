@@ -43,10 +43,18 @@ FeaturesTab::FeaturesTab(sfm::app::SfMApplication& app, QWidget* parent) :
     m_maxFeatsCheckBox = new QCheckBox(m_sidebar);
     auto* maxFeatsLabel = new QLabel("Max Features Limit:", m_sidebar);
     m_maxFeatsSpinBox = new QSpinBox(m_sidebar);
-    sidebarLayout->addWidget(maxFeatsLabel);
-    sidebarLayout->addWidget(m_maxFeatsCheckBox);
-    sidebarLayout->addWidget(m_maxFeatsSpinBox);
+    //sidebarLayout->addWidget(maxFeatsLabel);
+    //sidebarLayout->addWidget(m_maxFeatsCheckBox);
+    //sidebarLayout->addWidget(m_maxFeatsSpinBox);
 
+    sidebarLayout->addWidget(maxFeatsLabel);
+
+    auto* maxFeatsRow = new QHBoxLayout;
+    maxFeatsRow->addWidget(m_maxFeatsCheckBox);
+    maxFeatsRow->addWidget(m_maxFeatsSpinBox);
+    sidebarLayout->addLayout(maxFeatsRow);
+
+    m_maxFeatsSpinBox->setSingleStep(500);
     m_maxFeatsSpinBox->setEnabled(false);
     m_maxFeatsSpinBox->setMaximum(1'000'000); // thats actually not that much
     m_maxFeatsSpinBox->setValue(10'000); // 10k was ok and pretty fast. 12.5k was a strong prior

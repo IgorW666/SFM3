@@ -73,6 +73,7 @@ void sfm::app::SfMApplication::ImportImages(const std::vector<std::filesystem::p
 void sfm::app::SfMApplication::ExtractFeatures(int featDensity, int maxFeats)
 {
 
+    //algorithm::SiftFeatureExtractorParams params; // was just FeatureExtractorParams
     algorithm::FeatureExtractorParams params;
 
     switch (featDensity) {

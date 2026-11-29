@@ -284,7 +284,28 @@ namespace sfm::algorithm
 
         return result;
     }
+    
 #else
+    // https://www.robots.ox.ac.uk/~vgg/publications/2013/arandjelovic13b/arandjelovic13b.pdf
+    void convertToRootSIFT(cv::Mat& descriptors)
+    {
+        constexpr float eps = 1e-7f;
+    
+        for (int i = 0; i < descriptors.rows; ++i)
+        {
+            float* desc = descriptors.ptr<float>(i);
+    
+            float sum = 0.0f;
+            for (int j = 0; j < descriptors.cols; ++j)
+                sum += desc[j];
+    
+            const float invSum = 1.0f / (sum + eps);
+    
+            for (int j = 0; j < descriptors.cols; ++j)
+                desc[j] = std::sqrt(desc[j] * invSum);
+        }
+    }
+
     data::FeatureSet SiftFeatureExtractor::Extract(const cv::Mat& image)
     {
         Timer t("");
@@ -321,7 +342,7 @@ namespace sfm::algorithm
             break;
         }
 
-        // sift->setNFeatures(params_.maxFeats); << this only takes response into account
+        //if (params_.maxFeats > 0) sift->setNFeatures(params_.maxFeats); // << this only takes response into account
 
         sift->detectAndCompute(
             image,
@@ -329,7 +350,7 @@ namespace sfm::algorithm
             result.keypoints,
             result.descriptors);
 
-        std::cout << "SiftFeatureExtractor extracted: " << result.keypoints.size() << " features\n";
+        std::cout << "SiftFeatureExtractor extracted: " << result.keypoints.size() << " features. ";        
         
         // feature limiter: score = size * response, keep top N
         if (params_.maxFeats > 0 && static_cast<int>(result.keypoints.size()) > params_.maxFeats)
@@ -349,9 +370,7 @@ namespace sfm::algorithm
                 indexScores.begin(),
                 indexScores.end(),
                 [](const std::pair<int, float>& a, const std::pair<int, float>& b)
-                {
-                    return a.second > b.second;
-                });
+                { return a.second > b.second; });
 
             std::vector<cv::KeyPoint> filteredKeypoints;
             filteredKeypoints.reserve(params_.maxFeats);
@@ -370,9 +389,19 @@ namespace sfm::algorithm
             result.descriptors = std::move(filteredDescriptors);
 
             std::cout << "Limited to " << params_.maxFeats << " keypoints.  "; // no new line because of the timer
+        }      
+
+
+        if (convertToRootSift_) {
+            convertToRootSIFT(result.descriptors);
         }
 
         return result;
+    }
+
+    void SiftFeatureExtractor::setConvertToRootSift(bool val)
+    {
+        convertToRootSift_ = val;
     }
 #endif
 
