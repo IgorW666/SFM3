@@ -7,6 +7,7 @@
 #include <sfm/algorithm/FeatureMatchesFilterGMS.h>
 
 #include <opencv2/opencv.hpp> // temporary. heavy code should be moved to sfm::algorithm
+#include <opencv2/core/ocl.hpp> // only for cv::ocl::finish() to check if it helps with freezing
 #include <fstream>
 #include <unordered_set>
 #include <optional> // temporary for testing
@@ -686,9 +687,7 @@ namespace sfm::pipeline
             std::vector<MatchBatch> matches;
 
             if (ctr == 0)
-            {
-                //matches.emplace_back(fromViewId, matcher_.Match(fromFeats, toFeats, fromViewId, toViewId));
-
+            {                
                 MatchBatch localBM;
                 localBM.first = fromViewId;
                 localBM.second = matcher_.Match(fromFeats, toFeats, fromViewId, toViewId);
@@ -708,7 +707,6 @@ namespace sfm::pipeline
                     sfm::algorithm::FeatureMatchesFilterGMS fmfGMS(fmfGMSParams);
                     fmfGMS.Filter(localBM.second, fromFeats, toFeats);
                 }
-
                 matches.emplace_back(localBM);
             }
 
@@ -722,14 +720,6 @@ namespace sfm::pipeline
                 MatchBatch localBM;
                 localBM.first = registeredFromViewId;
                 localBM.second = matcher_.Match(registeredFromFeatures, toFeats, registeredFromViewId, toViewId);
-
-                //matches.emplace_back(
-                //    registeredFromViewId,
-                //    matcher_.Match(
-                //        registeredFromFeatures,
-                //        toFeats,
-                //        registeredFromViewId,
-                //        toViewId));
 
                 if (filterGMS) {
                     sfm::algorithm::FeatureMatchesFilteringParams fmfGMSParams;
@@ -747,25 +737,11 @@ namespace sfm::pipeline
                     fmfGMS.Filter(localBM.second, registeredFromFeatures, toFeats);
                 }
 
-                matches.emplace_back(localBM);
+                // at least 5 (PnP). Dont put crap in the vector for no reason
+                if (localBM.second.size() > 4) { 
+                    matches.emplace_back(localBM);
+                }
             }
-
-            // limit matches to closest views
-            // for now the closest views will be the ones with most matches            
-            /*const int maxClosestMatches = 3;
-            {
-                std::vector<std::pair<int, int>> viewMatchSize;
-                for (const auto& [vecIdx, matchVec] : matches) {
-                    viewMatchSize.push_back(std::make_pair(matchVec.size(), vecIdx));
-                }
-                std::sort(viewMatchSize.begin(), viewMatchSize.end(), [](const auto& a, const auto& b) { return a.first > b.first; });
-                std::vector<MatchBatch> closestMatches;
-                for (const auto& [matchVecSize, vecIdx] : viewMatchSize) {
-                    closestMatches.push_back(std::move(matches[vecIdx])); // emplace_back ?
-                    if (closestMatches.size() >= maxClosestMatches) break;
-                }
-                matches = std::move(closestMatches);
-            }*/
 
             if (ctr == 0)
             {
@@ -786,12 +762,7 @@ namespace sfm::pipeline
                     std::cout << "Fatal error, mergeView failed at view: " << toViewId << "\n";
                 }
 
-                //////////////////////////////////////
-                //retriangulateAllLandmarks(project); // DBG !!! This was not here before. Investigating decreasing PnP inliers !!!
-                //////////////////////////////////////
-
-                // register the view only after pose estimation succeeds.
-            
+                // register the view only after pose estimation succeeds.            
                 estimateCamPosePnP(toViewId, project, false); // view is registered if PnP doesn't fail << i think the view registration should happen here, not inside the function
 
                 auto lmRe = calcReprojectionError(project); // dbg
@@ -835,6 +806,8 @@ namespace sfm::pipeline
             std::string outputFileName = "dbg\\output_points_" + std::to_string(ctr) + ".xyz";
             savePointsToXYZ(outputFileName, project.landmarks);
             ctr++;
+
+            cv::ocl::finish();
         }
     }
 

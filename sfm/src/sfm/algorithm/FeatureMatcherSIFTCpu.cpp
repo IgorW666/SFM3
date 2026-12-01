@@ -32,8 +32,9 @@ namespace sfm::algorithm
         cv::BFMatcher matcher(cv::NORM_L2, false);
 
         std::vector<std::vector<cv::DMatch>> knnMatches;
+        std::cout << "0\n";
         matcher.knnMatch(descriptors1, descriptors2, knnMatches, 2);
-
+        std::cout << "1\n";
         std::vector<int> bestQuery(fs2.descriptors.rows, -1);
         std::vector<float> bestDistance(fs2.descriptors.rows, std::numeric_limits<float>::infinity());
 
@@ -76,10 +77,12 @@ namespace sfm::algorithm
 
         std::cout << "FeatureMatcherOcl found: " << matches.size() << " in nodes: " << cId1 << " -> " << cId2 << "  ";
 
-        //descriptors1.release();
-        //descriptors2.release();
-
-        cv::ocl::finish(); // this shouldn't be necessary
+        {  // this shouldn't be necessary AND it doesn't help xD
+            descriptors1.release();
+            descriptors2.release();
+            cv::ocl::finish();
+            // env var set OPENCV_OPENCL_BUFFERPOOL_LIMIT=67108864 (Debugging>Environment)
+        }
 
         return matches;
     }    

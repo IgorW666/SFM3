@@ -331,6 +331,7 @@ namespace sfm::algorithm
 
         case FeatureDensity::HI:
             sift = cv::SIFT::create(0, 3, 0.01, 12, 1.6, true); // high
+            //sift = cv::SIFT::create(0, 3, 0.0075, 16, 1.4, true); // v. high
             break;
 
         case FeatureDensity::DEF:
@@ -342,7 +343,7 @@ namespace sfm::algorithm
             break;
         }
 
-        //if (params_.maxFeats > 0) sift->setNFeatures(params_.maxFeats); // << this only takes response into account
+        if (params_.maxFeats > 0) sift->setNFeatures(params_.maxFeats); // << this only takes response into account
 
         sift->detectAndCompute(
             image,
@@ -353,7 +354,7 @@ namespace sfm::algorithm
         std::cout << "SiftFeatureExtractor extracted: " << result.keypoints.size() << " features. ";        
         
         // feature limiter: score = size * response, keep top N
-        if (params_.maxFeats > 0 && static_cast<int>(result.keypoints.size()) > params_.maxFeats)
+        /*if (params_.maxFeats > 0 && static_cast<int>(result.keypoints.size()) > params_.maxFeats)
         {
             // Create index-score pairs
             std::vector<std::pair<int, float>> indexScores;
@@ -389,7 +390,7 @@ namespace sfm::algorithm
             result.descriptors = std::move(filteredDescriptors);
 
             std::cout << "Limited to " << params_.maxFeats << " keypoints.  "; // no new line because of the timer
-        }      
+        }     */ 
 
 
         if (convertToRootSift_) {
