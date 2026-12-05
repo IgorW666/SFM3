@@ -1,7 +1,4 @@
-//#include <stdafx.h>
-
 #include <opencv2/imgcodecs.hpp>
-
 #include <sfm/algorithm/ImageLoaderCV.h>
 
 cv::Mat sfm::algorithm::ImageLoaderCV::Load(

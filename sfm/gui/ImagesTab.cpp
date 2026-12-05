@@ -14,6 +14,8 @@
 #include <QDragEnterEvent>
 #include <QPixmap>
 #include <QUrl>
+#include <QProgressBar>
+#include <QSlider>
 
 #include <filesystem>
 #include <algorithm>
@@ -52,11 +54,34 @@ ImagesTab::ImagesTab(sfm::app::SfMApplication& app, QWidget* parent) :
     //m_buttonLayout->addWidget(m_exportButton);
     m_buttonLayout->addStretch();
 
+    m_progressBar = new QProgressBar();
+    m_progressBar->setVisible(false);
+    m_progressBar->setRange(0, 0); // indeterminate progress
+
+    m_maskThreshLayout = new QHBoxLayout();
+    m_maskThreshSlider = new QSlider();
+    m_maskThreshLayout->addWidget(m_maskThreshSlider);
+    m_maskThreshSlider->setOrientation(Qt::Horizontal);
+    m_maskThreshSlider->setRange(0, 255);
+    m_maskThreshSlider->setValue(127);
+    //m_maskThreshSlider->setEnabled(false);
+    //m_maskThreshSlider->setVisible(false);
+
     m_mainLayout->addLayout(m_contentLayout);
     m_mainLayout->addLayout(m_buttonLayout);
+    m_mainLayout->addLayout(m_maskThreshLayout);
+    m_mainLayout->addWidget(m_progressBar);
 
     connect(m_importButton, &QPushButton::clicked, this, &ImagesTab::OnImportClicked);
+    connect(m_maskButton, &QPushButton::clicked, this, &ImagesTab::OnMaskClicked);
+    connect(m_removeButton, &QPushButton::clicked, this, &ImagesTab::OnRemoveClicked);
     connect(m_imageList, &QListWidget::currentRowChanged, this, &ImagesTab::OnImageSelectionChanged);
+
+    connect(&m_application, &sfm::app::SfMApplication::OperationFinished, this, &ImagesTab::OnImportFinished);
+    connect(&m_application, &sfm::app::SfMApplication::OperationFailed, this, &ImagesTab::OnImportFailed);
+
+    connect(&m_application, &sfm::app::SfMApplication::OperationFinished, this, &ImagesTab::OnMaskFinished);
+    connect(&m_application, &sfm::app::SfMApplication::OperationFailed, this, &ImagesTab::OnMaskFailed);
 
     setAcceptDrops(true);
 }
@@ -76,12 +101,47 @@ void ImagesTab::OnImportClicked()
         return;
     }
 
-    // ImportImages expects std::vector<std::filesystem::path>
+    // show progress bar and lock buttons
+    m_progressBar->setVisible(true);
+    m_importButton->setEnabled(false);
+    m_maskButton->setEnabled(false);
+    m_removeButton->setEnabled(false);
+
+    // ImportImagesAsync expects std::vector<std::filesystem::path>
     std::vector<std::filesystem::path> paths;
     paths.push_back(std::filesystem::path(dir.toStdString()));
-    m_application.ImportImages(paths);
+    m_application.ImportImagesAsync(paths);
+}
+
+void ImagesTab::OnImportFinished(const QString& operationName)
+{
+    if (operationName != "ImportImages")
+    {
+        return; // not our operation
+    }
+
+    m_progressBar->setVisible(false);
+    m_importButton->setEnabled(true);    
+    m_maskButton->setEnabled(true);
+    m_removeButton->setEnabled(true);
 
     RefreshImageList();
+}
+
+void ImagesTab::OnImportFailed(const QString& operationName, const QString& error)
+{
+    if (operationName != "ImportImages")
+    {
+        return; // not our operation
+    }
+
+    m_progressBar->setVisible(false);
+    m_importButton->setEnabled(true);
+    m_maskButton->setEnabled(true);
+    m_removeButton->setEnabled(true);
+
+
+    std::cerr << "Import failed: " << error.toStdString() << '\n';
 }
 
 void ImagesTab::OnImageSelectionChanged()
@@ -117,6 +177,12 @@ void ImagesTab::OnImageSelectionChanged()
         return;
     }
 
+    if (project.saliencyImages.find(imageId) != project.saliencyImages.end()) { // check if present
+        if (!project.saliencyImages.at(imageId).saliency.empty()) {
+            // expose gui to openCV image processing operations?
+        }
+    }
+
     m_previewLabel->setPixmap(
         pixmap.scaled(
             m_previewLabel->size(),
@@ -124,14 +190,70 @@ void ImagesTab::OnImageSelectionChanged()
             Qt::SmoothTransformation));
 }
 
+void ImagesTab::RefreshImageMaskPreview()
+{
+    // for currently displayed image
+    // call this after slider changed and right after masking finished
+    // if no image is chosen display tha first image
+
+
+
+
+}
+
 void ImagesTab::OnRemoveClicked()
 {
-	std::cout << "Remove button clicked. Functionality not implemented yet." << std::endl;
+    std::cout << "Remove button clicked. Functionality not implemented yet." << std::endl;
 }
 
 void ImagesTab::OnMaskClicked()
 {
-	std::cout << "Mask button clicked. Functionality not implemented yet." << std::endl;
+    //std::cout << "Mask button clicked. Functionality not implemented yet." << std::endl;
+
+    if (m_application.Project().images.empty()) {
+        std::cout << "No images to mask. Import images first\n";
+        return;
+    }
+
+    m_progressBar->setVisible(true);
+    m_importButton->setEnabled(false);
+    m_maskButton->setEnabled(false);
+    m_removeButton->setEnabled(false);
+
+    int maskingMethod = 0; // u2net. Nothing else for now but could add my DoG method and circular/ellyptic
+    m_application.GenerateImageMasksAsync(maskingMethod);
+}
+
+void ImagesTab::OnMaskFinished(const QString& operationName)
+{
+    if (operationName != "GenerateImageMasks")
+    {
+        return; // not our operation
+    }
+
+    m_progressBar->setVisible(false);
+    m_importButton->setEnabled(true);
+    m_maskButton->setEnabled(true);
+    m_removeButton->setEnabled(true);
+
+    // show first image preview with mask
+    // ...
+}
+
+void ImagesTab::OnMaskFailed(const QString& operationName, const QString& error)
+{
+    if (operationName != "GenerateImageMasks")
+    {
+        return; // not our operation
+    }
+
+    m_progressBar->setVisible(false);
+    m_importButton->setEnabled(true);
+    m_maskButton->setEnabled(true);
+    m_removeButton->setEnabled(true);
+
+
+    std::cerr << "GenerateImageMasks failed: " << error.toStdString() << '\n';
 }
 
 void ImagesTab::RefreshImageList()
@@ -151,160 +273,72 @@ void ImagesTab::RefreshImageList()
     }
 }
 
-void ImagesTab::dragEnterEvent(QDragEnterEvent* event)
-{
-    // Accept only if it contains file URLs
-    if (!event || !event->mimeData())
-    {
-        event->ignore();
-        return;
-    }
-
-    if (event->mimeData()->hasUrls())
-    {
-        // small optimization: check if any of the urls point to supported items
-        const QList<QUrl> urls = event->mimeData()->urls();
-        for (const QUrl& url : urls)
-        {
-            const QFileInfo info(url.toLocalFile());
-            if (info.exists())
-            {
-                event->acceptProposedAction();
-                return;
-            }
-        }
-    }
-
-    event->ignore();
-}
-
-/* Helper: supported extensions check */
-static bool IsSupportedImage(const std::filesystem::path& p)
-{
-    static const std::unordered_set<std::string> supported = {
-        ".jpg", ".jpeg", ".png", ".bmp", ".tif", ".tiff", ".gif"
-    };
-
-    std::string ext = p.extension().string();
-    std::transform(ext.begin(), ext.end(), ext.begin(),
-                   [](unsigned char c) { return static_cast<char>(std::tolower(c)); });
-
-    return !ext.empty() && supported.find(ext) != supported.end();
-}
-
-static bool IsSupportedImage(const std::string& p)
-{
-    return IsSupportedImage(std::filesystem::path(p));
-}
-
 std::vector<std::filesystem::path> ImagesTab::CollectImages(const QList<QUrl>& urls)
 {
-    std::vector<std::filesystem::path> images;
+    std::unordered_set<std::string> validExtensions{ ".jpg", ".jpeg", ".png", ".bmp", ".tiff" };
+
+    std::vector<std::filesystem::path> imagePaths;
 
     for (const auto& url : urls)
     {
-        const QString local = url.toLocalFile();
-        if (local.isEmpty())
-            continue;
+        std::filesystem::path path = url.toLocalFile().toStdString();
 
-        QFileInfo info(local);
-
-        if (info.isDir())
+        if (std::filesystem::is_directory(path))
         {
-            // iterate top-level entries in the directory
-            try
+            for (const auto& entry : std::filesystem::recursive_directory_iterator(path))
             {
-                for (const auto& entry : std::filesystem::directory_iterator(info.filePath().toStdString()))
+                if (entry.is_regular_file())
                 {
-                    if (!entry.is_regular_file())
-                        continue;
+                    std::string ext = entry.path().extension().string();
 
-                    const auto& p = entry.path();
-                    if (IsSupportedImage(p))
-                        images.push_back(p);
+                    std::transform(ext.begin(), ext.end(), ext.begin(), [](unsigned char c) { return std::tolower(c); });
+
+                    if (validExtensions.count(ext))
+                    {
+                        imagePaths.push_back(entry.path());
+                    }
                 }
             }
-            catch (const std::exception&)
+        }
+        else if (std::filesystem::is_regular_file(path))
+        {
+            std::string ext = path.extension().string();
+
+            std::transform(ext.begin(), ext.end(), ext.begin(),
+                [](unsigned char c) { return std::tolower(c); });
+
+            if (validExtensions.count(ext))
             {
-                // ignore directory iteration errors for now
+                imagePaths.push_back(path);
             }
         }
-        else if (info.isFile())
-        {
-            const auto p = std::filesystem::path(info.filePath().toStdString());
-            if (IsSupportedImage(p)) images.push_back(p);
-        }
     }
 
-    return images;
+    return imagePaths;
 }
 
-// need to respect the filename order, added sorting below
-/*void ImagesTab::dropEvent(QDropEvent* event)
+
+
+void ImagesTab::dragEnterEvent(QDragEnterEvent* event)
 {
-    if (!event || !event->mimeData())
+    if (event->mimeData()->hasUrls())
     {
-        event->ignore();
-        return;
-    }
-
-    const QList<QUrl> urls = event->mimeData()->urls();
-    if (urls.isEmpty())
-    {
-        event->ignore();
-        return;
-    }
-
-    auto images = CollectImages(urls);
-
-    if (!images.empty())
-    {
-        m_application.ImportImages(images);
-        RefreshImageList();
         event->acceptProposedAction();
     }
-    else
-    {
-        event->ignore();
-    }
-}*/
+}
 
 void ImagesTab::dropEvent(QDropEvent* event)
 {
-    if (!event || !event->mimeData())
+    const QList<QUrl> urls = event->mimeData()->urls();
+
+    std::vector<std::filesystem::path> paths = CollectImages(urls);
+
+    if (!paths.empty())
     {
-        event->ignore();
-        return;
-    }
+        // show progress bar
+        m_progressBar->setVisible(true);
+        m_importButton->setEnabled(false);
 
-    QList<QUrl> urls = event->mimeData()->urls();
-
-    if (urls.isEmpty())
-    {
-        event->ignore();
-        return;
-    }
-
-    // sort by filename
-    std::sort(urls.begin(), urls.end(),
-        [](const QUrl& a, const QUrl& b)
-        {
-            return QString::compare(
-                QFileInfo(a.toLocalFile()).fileName(),
-                QFileInfo(b.toLocalFile()).fileName(),
-                Qt::CaseInsensitive) < 0;
-        });
-
-    auto images = CollectImages(urls);
-
-    if (!images.empty())
-    {
-        m_application.ImportImages(images);
-        RefreshImageList();
-        event->acceptProposedAction();
-    }
-    else
-    {
-        event->ignore();
+        m_application.ImportImagesAsync(paths);
     }
 }

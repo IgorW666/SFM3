@@ -289,24 +289,18 @@ namespace sfm::algorithm
     // https://www.robots.ox.ac.uk/~vgg/publications/2013/arandjelovic13b/arandjelovic13b.pdf
     void convertToRootSIFT(cv::Mat& descriptors)
     {
-        constexpr float eps = 1e-7f;
-    
+        constexpr float eps = 1e-7f;    
         for (int i = 0; i < descriptors.rows; ++i)
         {
-            float* desc = descriptors.ptr<float>(i);
-    
+            float* desc = descriptors.ptr<float>(i);    
             float sum = 0.0f;
-            for (int j = 0; j < descriptors.cols; ++j)
-                sum += desc[j];
-    
-            const float invSum = 1.0f / (sum + eps);
-    
-            for (int j = 0; j < descriptors.cols; ++j)
-                desc[j] = std::sqrt(desc[j] * invSum);
+            for (int j = 0; j < descriptors.cols; ++j) sum += desc[j];    
+            const float invSum = 1.0f / (sum + eps);    
+            for (int j = 0; j < descriptors.cols; ++j) desc[j] = std::sqrt(desc[j] * invSum);
         }
     }
 
-    data::FeatureSet SiftFeatureExtractor::Extract(const cv::Mat& image)
+    data::FeatureSet SiftFeatureExtractor::Extract(const cv::Mat& image, const cv::Mat& mask)
     {
         Timer t("");
 
@@ -344,10 +338,10 @@ namespace sfm::algorithm
         }
 
         if (params_.maxFeats > 0) sift->setNFeatures(params_.maxFeats); // << this only takes response into account
-
+                
         sift->detectAndCompute(
             image,
-            cv::noArray(),
+            mask.empty() ? cv::noArray() : mask, // triple check !!!
             result.keypoints,
             result.descriptors);
 

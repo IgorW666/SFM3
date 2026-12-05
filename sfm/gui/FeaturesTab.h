@@ -1,16 +1,15 @@
 #pragma once
 
 #include <QWidget>
-#include <QComboBox>
-#include <QPushButton>
-#include <QVBoxLayout>
-#include <QLabel>
-#include <QListWidget>
-#include <QHBoxLayout>
-#include <QCheckBox>
-#include <QSpinBox>
 
 #include <sfm/app/SfmApp.h>
+
+class QComboBox;
+class QCheckBox;
+class QSpinBox;
+class QListWidget;
+class QPushButton;
+class QProgressBar;
 
 class FeaturesTab : public QWidget
 {
@@ -18,11 +17,14 @@ class FeaturesTab : public QWidget
 
 public:
     explicit FeaturesTab(sfm::app::SfMApplication& app, QWidget* parent = nullptr);
-    
-	void RefreshViewList();
+
+    void RefreshViewList();
 
 private slots:
-    void OnExtractBtnClicked();
+    void OnExtractBtnClicked();    
+    void OnExtractFinished(const QString& operationName);
+    void OnExtractFailed(const QString& operationName, const QString& error);
+
     void OnMaxFeatsCheckboxStateChanged();
 
 private:
@@ -34,12 +36,13 @@ private:
 
     QComboBox* m_descTypeComboBox = nullptr;
     QComboBox* m_featDensityComboBox = nullptr;
-	QComboBox* m_imageFilterComboBox = nullptr;
-
-    QCheckBox* m_maxFeatsCheckBox = nullptr;
-    QSpinBox* m_maxFeatsSpinBox = nullptr;
+    QComboBox* m_imageFilterComboBox = nullptr;
 
     QListWidget* m_viewList = nullptr;
 
     QPushButton* m_extractFeaturesButton = nullptr;
+    QProgressBar* m_progressBar = nullptr;
+
+    QCheckBox* m_maxFeatsCheckBox = nullptr;
+    QSpinBox* m_maxFeatsSpinBox = nullptr;
 };

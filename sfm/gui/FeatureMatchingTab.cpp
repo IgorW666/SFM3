@@ -1,3 +1,4 @@
+/*
 //#include "stdafx.h"
 
 #include <sfm/gui/FeatureMatchingTab.h>
@@ -16,8 +17,4 @@ m_application(app), QWidget(parent)
 
     layout->addWidget(matchButton);
     layout->addStretch();
-}
-
-
-
-
+}*/

@@ -13,7 +13,7 @@
 
 namespace sfm::algorithm
 {    
-    std::vector<cv::DMatch> FeatureMatcherSIFTCpu::Match(
+    /*std::vector<cv::DMatch> FeatureMatcherSIFTCpu::Match(
         const data::FeatureSet& fs1,
         const data::FeatureSet& fs2,
         const data::CameraId cId1,
@@ -29,12 +29,14 @@ namespace sfm::algorithm
         cv::UMat descriptors1 = fs1.descriptors.getUMat(cv::ACCESS_READ);
         cv::UMat descriptors2 = fs2.descriptors.getUMat(cv::ACCESS_READ);
 
-        cv::BFMatcher matcher(cv::NORM_L2, false);
+        cv::BFMatcher matcher(cv::NORM_L2, false);        
 
         std::vector<std::vector<cv::DMatch>> knnMatches;
-        std::cout << "0\n";
+        //std::cout << "0\n";
+        //cv::ocl::finish();
+        //std::cout << "1\n";
         matcher.knnMatch(descriptors1, descriptors2, knnMatches, 2);
-        std::cout << "1\n";
+        //std::cout << "2\n";
         std::vector<int> bestQuery(fs2.descriptors.rows, -1);
         std::vector<float> bestDistance(fs2.descriptors.rows, std::numeric_limits<float>::infinity());
 
@@ -77,7 +79,7 @@ namespace sfm::algorithm
 
         std::cout << "FeatureMatcherOcl found: " << matches.size() << " in nodes: " << cId1 << " -> " << cId2 << "  ";
 
-        {  // this shouldn't be necessary AND it doesn't help xD
+        {  // this shouldn't be necessary AAAND it doesn't help xD
             descriptors1.release();
             descriptors2.release();
             cv::ocl::finish();
@@ -85,15 +87,15 @@ namespace sfm::algorithm
         }
 
         return matches;
-    }    
+    }    */
     
-    /*std::vector<cv::DMatch> FeatureMatcherSIFTCpu::Match(
+    std::vector<cv::DMatch> FeatureMatcherSIFTCpu::Match(
         const data::FeatureSet& fs1,
         const data::FeatureSet& fs2,
         const data::CameraId cId1,
         const data::CameraId cId2)
     {
-        Timer t("Feature Matching"); // smart destructor
+        Timer t("Feature Matching"); // destructor prints result
 
         std::vector<cv::DMatch> matches;
 
@@ -147,8 +149,8 @@ namespace sfm::algorithm
             matches.push_back(cv::DMatch(queryIdx, trainIdx, leftCamId, bestDistance[trainIdx]));
         }
 
-        std::cout << "FeatureMatcher found: " << matches.size() << " in nodes: " << cId1 << " -> " << cId2 << "\n";
+        std::cout << "FeatureMatcher found: " << matches.size() << " in nodes: " << cId1 << " -> " << cId2 << "  ";
 
         return matches;
-    } */   
+    } 
 }

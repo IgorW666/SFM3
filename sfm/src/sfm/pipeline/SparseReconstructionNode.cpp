@@ -7,7 +7,7 @@
 #include <sfm/algorithm/FeatureMatchesFilterGMS.h>
 
 #include <opencv2/opencv.hpp> // temporary. heavy code should be moved to sfm::algorithm
-#include <opencv2/core/ocl.hpp> // only for cv::ocl::finish() to check if it helps with freezing
+//#include <opencv2/core/ocl.hpp> // only for cv::ocl::finish() to check if it helps with freezing
 #include <fstream>
 #include <unordered_set>
 #include <optional> // temporary for testing
@@ -807,7 +807,7 @@ namespace sfm::pipeline
             savePointsToXYZ(outputFileName, project.landmarks);
             ctr++;
 
-            cv::ocl::finish();
+            //cv::ocl::finish();
         }
     }
 

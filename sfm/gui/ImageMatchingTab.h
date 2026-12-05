@@ -1,4 +1,4 @@
-#pragma once
+/*#pragma once
 
 #include <QWidget>
 
@@ -15,4 +15,4 @@ public:
 
 private:
     sfm::app::SfMApplication& m_application;
-};
+};*/

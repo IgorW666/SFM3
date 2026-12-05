@@ -30,7 +30,7 @@ namespace sfm::algorithm
         explicit FeatureExtractor(FeatureExtractorParams params) :
             params_(params) {}
 
-        virtual data::FeatureSet Extract(const cv::Mat& image) = 0;
+        virtual data::FeatureSet Extract(const cv::Mat& image, const cv::Mat& mask) = 0;
 
     //private: // Na-Uh! if its private it will not be accessible in derived classes
     protected:

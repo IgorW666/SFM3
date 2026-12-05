@@ -6,6 +6,7 @@ namespace sfm::algorithm
 {
     class FeatureExtractor;
 	class ImageLoader;
+    class SaliencyThresholdMaker;
 }
 
 namespace sfm::pipeline
@@ -15,7 +16,10 @@ namespace sfm::pipeline
     {
     public:
 
-        explicit FeatureExtractionNode(algorithm::ImageLoader& imageLoader, algorithm::FeatureExtractor& extractor);
+        explicit FeatureExtractionNode(
+            algorithm::ImageLoader& imageLoader,
+            algorithm::FeatureExtractor& extractor,
+            algorithm::SaliencyThresholdMaker& thresholdMaker);
 
         void Execute(PipelineContext& context) override;
 
@@ -23,5 +27,6 @@ namespace sfm::pipeline
 
         algorithm::ImageLoader& imageLoader_;
         algorithm::FeatureExtractor& extractor_;
+        algorithm::SaliencyThresholdMaker& thresholdMaker_;
     };
 }

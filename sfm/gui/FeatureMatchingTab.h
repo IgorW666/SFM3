@@ -1,3 +1,4 @@
+/*
 #pragma once
 
 #include <QWidget>
@@ -19,4 +20,4 @@ private:
 
     sfm::app::SfMApplication& m_application;
 
-};
+};*/

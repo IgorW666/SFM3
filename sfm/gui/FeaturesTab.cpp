@@ -1,125 +1,163 @@
+//#include "stdafx.h"
+
 #include <sfm/gui/FeaturesTab.h>
 
-FeaturesTab::FeaturesTab(sfm::app::SfMApplication& app, QWidget* parent) : 
-	m_application(app),
+#include <QPushButton>
+#include <QVBoxLayout>
+#include <QHBoxLayout>
+#include <QComboBox>
+#include <QLabel>
+#include <QListWidget>
+#include <QCheckBox>
+#include <QSpinBox>
+#include <QProgressBar>
+
+#include <iostream>
+
+FeaturesTab::FeaturesTab(sfm::app::SfMApplication& app, QWidget* parent) :
+    m_application(app),
     QWidget(parent)
 {
+    // main layout (vertical: left column + right column)
     auto* mainLayout = new QVBoxLayout(this);
 
-    auto* topLayout = new QHBoxLayout;
+    // top: horizontal layout for sidebar and display area
+    auto* topLayout = new QHBoxLayout();
 
-    m_sidebar = new QWidget(this);
+    // sidebar for controls
+    m_sidebar = new QWidget();
     auto* sidebarLayout = new QVBoxLayout(m_sidebar);
 
+    auto* descTypeLabel = new QLabel("Descriptor Type:", m_sidebar);
     m_descTypeComboBox = new QComboBox(m_sidebar);
+    m_descTypeComboBox->addItem("SIFT");
+    //m_descTypeComboBox->addItem("AKAZE");
+
+    auto* featDensityLabel = new QLabel("Feature Density:", m_sidebar);
     m_featDensityComboBox = new QComboBox(m_sidebar);
+    m_featDensityComboBox->addItem("LOW");
+    m_featDensityComboBox->addItem("MEDIUM");
+    m_featDensityComboBox->addItem("HIGH");
+    m_featDensityComboBox->addItem("DEFAULT");
 
-	auto* descTypeLabel = new QLabel("Descriptor Type:", m_sidebar);
-	auto* featDensityLabel = new QLabel("Feature Density:", m_sidebar);
-    
-    sidebarLayout->addWidget(descTypeLabel);
-	sidebarLayout->addWidget(m_descTypeComboBox); // SIFT, AKAZE..
-	sidebarLayout->addWidget(featDensityLabel);
-    sidebarLayout->addWidget(m_featDensityComboBox); // DEFAULT, LOW, MEDIUM, HIGH
+    auto* imageFilterLabel = new QLabel("Image Filter:", m_sidebar);
+    m_imageFilterComboBox = new QComboBox(m_sidebar);
 
-	m_descTypeComboBox->addItem("SIFT"); // default
-	m_descTypeComboBox->addItem("AKAZE");
-	
-	m_featDensityComboBox->addItem("LOW");
-	m_featDensityComboBox->addItem("MEDIUM");
-	m_featDensityComboBox->addItem("HIGH");
-    m_featDensityComboBox->addItem("DEFAULT"); // default
+    m_imageFilterComboBox->addItem("CLAHE");
+    m_imageFilterComboBox->addItem("NONE");
 
-    // filters
-	m_imageFilterComboBox = new QComboBox(m_sidebar);
-	auto* imageFilterLabel = new QLabel("Image Filter:", m_sidebar);
-	sidebarLayout->addWidget(imageFilterLabel);
-	sidebarLayout->addWidget(m_imageFilterComboBox); // CLAHE, NONE
-
-	m_imageFilterComboBox->addItem("CLAHE"); // default
-	m_imageFilterComboBox->addItem("NONE");
-
-    // max feats
-    m_maxFeatsCheckBox = new QCheckBox(m_sidebar);
-    auto* maxFeatsLabel = new QLabel("Max Features Limit:", m_sidebar);
+    m_maxFeatsCheckBox = new QCheckBox("Max Features:", m_sidebar);
     m_maxFeatsSpinBox = new QSpinBox(m_sidebar);
-    //sidebarLayout->addWidget(maxFeatsLabel);
-    //sidebarLayout->addWidget(m_maxFeatsCheckBox);
-    //sidebarLayout->addWidget(m_maxFeatsSpinBox);
 
-    sidebarLayout->addWidget(maxFeatsLabel);
-
-    auto* maxFeatsRow = new QHBoxLayout;
-    maxFeatsRow->addWidget(m_maxFeatsCheckBox);
-    maxFeatsRow->addWidget(m_maxFeatsSpinBox);
-    sidebarLayout->addLayout(maxFeatsRow);
-
-    m_maxFeatsSpinBox->setSingleStep(500);
+    
     m_maxFeatsSpinBox->setEnabled(false);
-    m_maxFeatsSpinBox->setMaximum(1'000'000); // thats actually not that much
-    m_maxFeatsSpinBox->setValue(10'000); // 10k was ok and pretty fast. 12.5k was a strong prior
 
+    sidebarLayout->addWidget(descTypeLabel);
+    sidebarLayout->addWidget(m_descTypeComboBox);
+    sidebarLayout->addWidget(featDensityLabel);
+    sidebarLayout->addWidget(m_featDensityComboBox);
+    sidebarLayout->addWidget(imageFilterLabel);
+    sidebarLayout->addWidget(m_imageFilterComboBox);
+    sidebarLayout->addWidget(m_maxFeatsCheckBox);
+    sidebarLayout->addWidget(m_maxFeatsSpinBox);
     sidebarLayout->addStretch();
 
-    m_displayArea = new QWidget(this);
+    // display area
+    m_displayArea = new QWidget();
     auto* displayLayout = new QVBoxLayout(m_displayArea);
-
     m_viewList = new QListWidget(m_displayArea);
+    displayLayout->addWidget(new QLabel("Extracted Features:"));
     displayLayout->addWidget(m_viewList);
 
-    topLayout->addWidget(m_sidebar);
-    topLayout->addWidget(m_displayArea);
+    // add sidebar and display to top layout
+    topLayout->addWidget(m_sidebar, 1);
+    topLayout->addWidget(m_displayArea, 2);
 
-    m_bottomPanel = new QWidget(this);
-    auto* bottomLayout = new QHBoxLayout(m_bottomPanel);
+    // bottom panel with progress
+    m_bottomPanel = new QWidget();
+    auto* bottomLayout = new QVBoxLayout(m_bottomPanel);
+    m_progressBar = new QProgressBar();
+    m_progressBar->setVisible(false);
+    m_progressBar->setRange(0, 0); // indeterminate progress
+    m_extractFeaturesButton = new QPushButton("Extract");
 
-    m_extractFeaturesButton = new QPushButton("Extract", m_bottomPanel);
+    bottomLayout->addWidget(m_progressBar);
     bottomLayout->addWidget(m_extractFeaturesButton);
 
-    bottomLayout->addStretch();
+    m_extractFeaturesButton->setMaximumWidth(200);
 
-    mainLayout->addLayout(topLayout);
+    mainLayout->addLayout(topLayout, 1);
     mainLayout->addWidget(m_bottomPanel);
 
-	connect(m_extractFeaturesButton, &QPushButton::clicked, this, &FeaturesTab::OnExtractBtnClicked);
+    connect(m_extractFeaturesButton, &QPushButton::clicked, this, &FeaturesTab::OnExtractBtnClicked);
     connect(m_maxFeatsCheckBox, &QCheckBox::checkStateChanged, this, &FeaturesTab::OnMaxFeatsCheckboxStateChanged);
+    connect(&m_application, &sfm::app::SfMApplication::OperationFinished, this, &FeaturesTab::OnExtractFinished);
+    connect(&m_application, &sfm::app::SfMApplication::OperationFailed, this, &FeaturesTab::OnExtractFailed);
 
-    {
-        m_featDensityComboBox->setCurrentIndex(3); // set DEFAULT
+    { // set defaults here
+        m_featDensityComboBox->setCurrentIndex(3); // DEF
+        m_maxFeatsSpinBox->setSingleStep(500);
+        m_maxFeatsSpinBox->setRange(1, 1'000'000);
+        m_maxFeatsSpinBox->setValue(10'000);
     }
 }
 
 void FeaturesTab::RefreshViewList()
 {
-	m_viewList->clear();
+    m_viewList->clear();
 
     for (const auto& [id, img] : m_application.Project().images)
     {
         const auto filename = std::filesystem::path(img.path).filename().string();
 
-		auto& features = m_application.Project().features.at(id);
+        auto& features = m_application.Project().features.at(id);
 
-		int numFeatures = static_cast<int>(features.keypoints.size());
+        int numFeatures = static_cast<int>(features.keypoints.size());
 
         QString itemText = QString("View ID: %1,      Filename: %2,      Features: %3").arg(id).arg(QString::fromStdString(filename)).arg(numFeatures);
         m_viewList->addItem(itemText);
-	}    
+    }
 }
 
 void FeaturesTab::OnExtractBtnClicked()
 {
     int featDensity = m_featDensityComboBox->currentIndex();
-    int descType = m_descTypeComboBox->currentIndex();          // unused
-    int imgFilter = m_imageFilterComboBox->currentIndex();      // unused
-    int maxFeats = -1;
+    int maxFeats = m_maxFeatsCheckBox->isChecked() ? m_maxFeatsSpinBox->value() : -1;
 
-    if (m_maxFeatsCheckBox->isChecked()) maxFeats = m_maxFeatsSpinBox->value();
+    // progress bar
+    m_progressBar->setVisible(true);
+    m_extractFeaturesButton->setEnabled(false);
 
-	m_application.ExtractFeatures(featDensity, maxFeats);
-
-	RefreshViewList();
+    m_application.ExtractFeaturesAsync(featDensity, maxFeats);
 }
 
-void FeaturesTab::OnMaxFeatsCheckboxStateChanged() {
-    m_maxFeatsCheckBox->isChecked() ? m_maxFeatsSpinBox->setEnabled(true) : m_maxFeatsSpinBox->setEnabled(false);
+void FeaturesTab::OnExtractFinished(const QString& operationName)
+{
+    if (operationName != "ExtractFeatures")
+    {
+        return; // not our operation
+    }
+
+    m_progressBar->setVisible(false);
+    m_extractFeaturesButton->setEnabled(true);
+
+    RefreshViewList();
+}
+
+void FeaturesTab::OnExtractFailed(const QString& operationName, const QString& error)
+{
+    if (operationName != "ExtractFeatures")
+    {
+        return; // not our operation
+    }
+
+    m_progressBar->setVisible(false);
+    m_extractFeaturesButton->setEnabled(true);
+
+    std::cerr << "Feature extraction failed: " << error.toStdString() << '\n';
+}
+
+void FeaturesTab::OnMaxFeatsCheckboxStateChanged()
+{
+    m_maxFeatsSpinBox->setEnabled(m_maxFeatsCheckBox->isChecked());
 }

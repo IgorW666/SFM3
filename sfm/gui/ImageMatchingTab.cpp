@@ -1,4 +1,4 @@
-//#include "stdafx.h"
+/*//#include "stdafx.h"
 
 #include <sfm/gui/ImageMatchingTab.h>
 
@@ -26,4 +26,4 @@ ImageMatchingTab::ImageMatchingTab(sfm::app::SfMApplication& app, QWidget* paren
 	layout->addWidget(matchTypeComboBox);
     layout->addWidget(matchButton);	
     layout->addStretch();
-}
+}*/

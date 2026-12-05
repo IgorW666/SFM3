@@ -131,18 +131,24 @@
     <ClCompile Include="sfm\src\sfm\algorithm\FeatureMatchesFilterGMS.cpp">
       <Filter>Source Files\algorithm</Filter>
     </ClCompile>
+    <ClCompile Include="sfm\src\sfm\app\PipelineWorker.cpp">
+      <Filter>Source Files\app</Filter>
+    </ClCompile>
+    <ClCompile Include="sfm\src\sfm\algorithm\ImageMaskerU2Net.cpp">
+      <Filter>Source Files\algorithm</Filter>
+    </ClCompile>
+    <ClCompile Include="sfm\src\sfm\pipeline\ImageMaskingNode.cpp">
+      <Filter>Source Files\pipeline</Filter>
+    </ClCompile>
+    <ClCompile Include="sfm\src\sfm\algorithm\SaliencyThresholdMaker.cpp">
+      <Filter>Source Files\algorithm</Filter>
+    </ClCompile>
   </ItemGroup>
   <ItemGroup>
     <QtMoc Include="SFM3.h">
       <Filter>Header Files</Filter>
     </QtMoc>
-    <QtMoc Include="sfm\gui\FeatureMatchingTab.h">
-      <Filter>Header Files\gui</Filter>
-    </QtMoc>
     <QtMoc Include="sfm\gui\FeaturesTab.h">
-      <Filter>Header Files\gui</Filter>
-    </QtMoc>
-    <QtMoc Include="sfm\gui\ImageMatchingTab.h">
       <Filter>Header Files\gui</Filter>
     </QtMoc>
     <QtMoc Include="sfm\gui\ImagesTab.h">
@@ -151,11 +157,14 @@
     <QtMoc Include="sfm\gui\SparseReconstructionTab.h">
       <Filter>Header Files\gui</Filter>
     </QtMoc>
+    <QtMoc Include="sfm\include\sfm\app\PipelineWorker.h">
+      <Filter>Header Files\app</Filter>
+    </QtMoc>
+    <QtMoc Include="sfm\include\sfm\app\SfmApp.h">
+      <Filter>Header Files\app</Filter>
+    </QtMoc>
   </ItemGroup>
   <ItemGroup>
-    <ClInclude Include="sfm\include\sfm\app\SfmApp.h">
-      <Filter>Header Files\app</Filter>
-    </ClInclude>
     <ClInclude Include="sfm\include\sfm\algorithm\FeatureExtractor.h">
       <Filter>Header Files\algorithm</Filter>
     </ClInclude>
@@ -265,6 +274,27 @@
       <Filter>Header Files\algorithm</Filter>
     </ClInclude>
     <ClInclude Include="sfm\include\sfm\algorithm\IFeatureMatchesFilter.h">
+      <Filter>Header Files\algorithm</Filter>
+    </ClInclude>
+    <ClInclude Include="sfm\include\sfm\algorithm\IImageMasker.h">
+      <Filter>Header Files\algorithm</Filter>
+    </ClInclude>
+    <ClInclude Include="sfm\include\sfm\algorithm\ImageMaskerU2Net.h">
+      <Filter>Header Files\algorithm</Filter>
+    </ClInclude>
+    <ClInclude Include="sfm\gui\FeatureMatchingTab.h">
+      <Filter>Header Files\gui</Filter>
+    </ClInclude>
+    <ClInclude Include="sfm\gui\ImageMatchingTab.h">
+      <Filter>Header Files\gui</Filter>
+    </ClInclude>
+    <ClInclude Include="sfm\include\sfm\pipeline\ImageMaskingNode.h">
+      <Filter>Header Files\pipeline</Filter>
+    </ClInclude>
+    <ClInclude Include="sfm\include\sfm\data\SaliencyImage.h">
+      <Filter>Header Files\data</Filter>
+    </ClInclude>
+    <ClInclude Include="sfm\include\sfm\algorithm\SaliencyThresholdMaker.h">
       <Filter>Header Files\algorithm</Filter>
     </ClInclude>
   </ItemGroup>

@@ -6,32 +6,77 @@
 #include <QVBoxLayout>
 #include <QComboBox>
 #include <QLabel>
+#include <QProgressBar>
 
-void SparseReconstructionTab::onReconstructButtonClicked() {
-	m_application.SparseReconstruction();
-}
+#include <iostream>
 
 SparseReconstructionTab::SparseReconstructionTab(sfm::app::SfMApplication& app, QWidget* parent) :
-	m_application(app),
-	QWidget(parent)
+    m_application(app),
+    QWidget(parent)
 {
-	auto* layout = new QVBoxLayout(this);
+    auto* layout = new QVBoxLayout(this);
 
-	auto* matchTypeComboBox = new QComboBox(this);
+    m_matchTypeComboBox = new QComboBox(this);
 
-	matchTypeComboBox->addItem("Sequence");          // no matching
-	matchTypeComboBox->addItem("Brute Force");       // via Feature Matching
-	matchTypeComboBox->addItem("Neural");            // via Neural Network
-	matchTypeComboBox->addItem("Incremental SFM");   // via Incremental Structure from Motion
+    m_matchTypeComboBox->addItem("Sequence");          // no matching
+    m_matchTypeComboBox->addItem("Brute Force");       // via Feature Matching
+    m_matchTypeComboBox->addItem("Neural");            // via Neural Network
+    m_matchTypeComboBox->addItem("Incremental SFM");   // via Incremental Structure from Motion
 
-	auto* matchTypeLabel = new QLabel("Select Matching Type:", this);
+    auto* matchTypeLabel = new QLabel("Select Matching Type:", this);
 
-	m_sparseReconstructionButton = new QPushButton("Sparse Reconstruction");
+    m_progressBar = new QProgressBar();
+    m_progressBar->setVisible(false);
+    m_progressBar->setRange(0, 0); // indeterminate progress
 
-	layout->addWidget(matchTypeLabel);
-	layout->addWidget(matchTypeComboBox);
-	layout->addStretch();
-	layout->addWidget(m_sparseReconstructionButton);
+    m_sparseReconstructionButton = new QPushButton("Sparse Reconstruction");
 
-	connect(m_sparseReconstructionButton, &QPushButton::clicked, this, &SparseReconstructionTab::onReconstructButtonClicked);
+    layout->addWidget(matchTypeLabel);
+    layout->addWidget(m_matchTypeComboBox);
+    layout->addStretch();
+    layout->addWidget(m_progressBar);
+    layout->addWidget(m_sparseReconstructionButton);
+
+    // Connections
+    connect(m_sparseReconstructionButton, &QPushButton::clicked, this, &SparseReconstructionTab::onReconstructButtonClicked);
+    connect(&m_application, &sfm::app::SfMApplication::OperationFinished, this, &SparseReconstructionTab::OnReconstructFinished);
+    connect(&m_application, &sfm::app::SfMApplication::OperationFailed, this, &SparseReconstructionTab::OnReconstructFailed);
+}
+
+void SparseReconstructionTab::onReconstructButtonClicked()
+{
+    // Show progress bar
+    m_progressBar->setVisible(true);
+    m_sparseReconstructionButton->setEnabled(false);
+    m_matchTypeComboBox->setEnabled(false);
+
+    m_application.SparseReconstructionAsync();
+}
+
+void SparseReconstructionTab::OnReconstructFinished(const QString& operationName)
+{
+    if (operationName != "SparseReconstruction")
+    {
+        return; // not our operation
+    }
+
+    m_progressBar->setVisible(false);
+    m_sparseReconstructionButton->setEnabled(true);
+    m_matchTypeComboBox->setEnabled(true);
+
+    std::cout << "Sparse reconstruction completed successfully." << std::endl;
+}
+
+void SparseReconstructionTab::OnReconstructFailed(const QString& operationName, const QString& error)
+{
+    if (operationName != "SparseReconstruction")
+    {
+        return; // not our operation
+    }
+
+    m_progressBar->setVisible(false);
+    m_sparseReconstructionButton->setEnabled(true);
+    m_matchTypeComboBox->setEnabled(true);
+
+    std::cerr << "Sparse reconstruction failed: " << error.toStdString() << '\n';
 }

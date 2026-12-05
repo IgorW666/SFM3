@@ -5,6 +5,7 @@
 #include <sfm/project/Project.h>
 #include <sfm/algorithm/FeatureExtractor.h>
 #include <sfm/algorithm/ImageLoader.h>
+#include <sfm/algorithm/SaliencyThresholdMaker.h>
 
 #include <iostream>
 
@@ -12,9 +13,13 @@
 namespace sfm::pipeline
 {
 
-    FeatureExtractionNode::FeatureExtractionNode(algorithm::ImageLoader& imageLoader, algorithm::FeatureExtractor& extractor) :
+    FeatureExtractionNode::FeatureExtractionNode(
+        algorithm::ImageLoader& imageLoader,
+        algorithm::FeatureExtractor& extractor,
+        algorithm::SaliencyThresholdMaker& thresholdMaker) :
         imageLoader_(imageLoader),
-        extractor_(extractor)
+        extractor_(extractor),
+        thresholdMaker_(thresholdMaker)
     {
     }
 
@@ -37,7 +42,33 @@ namespace sfm::pipeline
                 continue;
             }
 
-            project.features[id] = extractor_.Extract(img);
+            cv::Mat maybeMask;
+
+            {
+                auto it = project.saliencyImages.find(id);
+
+                if (!(it == project.saliencyImages.end())) {
+
+                    auto& saliencyImage = project.saliencyImages.at(id);
+
+                    if (!saliencyImage.saliency.empty()) { // double check !!!
+
+                        cv::Mat saliency = project.saliencyImages.at(id).saliency;
+                        sfm::algorithm::SaliencyThresholdParams stmParams;
+                        stmParams.threshold = saliencyImage.threshold;
+                        //stmParams.parentImgHeight = saliencyImage.parentImgHeight; // image metadata (w,h) is unknown at this point
+                        //stmParams.parentImgWidth = saliencyImage.parentImgWidth;
+                        stmParams.parentImgHeight = img.rows;
+                        stmParams.parentImgWidth = img.cols;
+                        saliencyImage.parentImgHeight = img.rows;
+                        saliencyImage.parentImgWidth = img.cols;
+                        maybeMask = thresholdMaker_.Make(saliency, stmParams);
+                        bool wait = 1;
+                    }
+                }
+            }
+
+            project.features[id] = extractor_.Extract(img, maybeMask);
             project.features.at(id).imgId = id;
 
 			// make sure this really belongs here, maybe it should be in LoadImagesNode
