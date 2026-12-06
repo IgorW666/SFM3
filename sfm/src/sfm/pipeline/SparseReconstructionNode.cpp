@@ -4,6 +4,7 @@
 #include <sfm/algorithm/Timer.h>
 #include <sfm/algorithm/Triangulation.h>
 #include <sfm/algorithm/SimpleBundleAdjustment.h>
+#include <sfm/algorithm/PreciseBundleAdjustment.h>
 #include <sfm/algorithm/FeatureMatchesFilterGMS.h>
 
 #include <opencv2/opencv.hpp> // temporary. heavy code should be moved to sfm::algorithm
@@ -776,17 +777,17 @@ namespace sfm::pipeline
                 BAParams.maxIters = 1000;
                 BAParams.stopRMS;
 
-                sfm::algorithm::SimpleBundleAdjustment ba;
+                sfm::algorithm::SimpleBundleAdjustment sba;
 
-                double rms = ba.Run(BAParams, project);
+                double rms = sba.Run(BAParams, project);
 
                 lmRe = calcReprojectionError(project); // dbg
 
                 ///////////////// !!! DBG !!! //////////////////////////////////////////////////////////////////////////////
-                // This was not here before. Investigating decreasing PnP inliers !!!
-                // It seems that second retriangulation helps alot with the number of PnP inliers in subsequent iterations
-                // It makes the inliers INCREASE instead of DECREASE on crazyhorse so this is probably the right move
-                // I'm leaving it uncommented for now
+                // this was not here before. Investigating decreasing PnP inliers !!!
+                // it seems that second retriangulation helps alot with the number of PnP inliers in subsequent iterations
+                // it makes the inliers INCREASE instead of DECREASE on crazyhorse so this is probably the right move
+                // i'm leaving it uncommented for now
                 retriangulateAllLandmarks(project); 
                 ///////////////// !!! END !!! //////////////////////////////////////////////////////////////////////////////
             }
@@ -808,8 +809,25 @@ namespace sfm::pipeline
             ctr++;
 
             //cv::ocl::finish();
-        }
-    }
 
-    
+        }  // main loop
+
+        sfm::algorithm::BundleAdjustmentParams pbaParams;
+        pbaParams.maxIters = 1000;
+        sfm::algorithm::PreciseBundleAdjustment pba;
+        calcReprojectionError(project);
+        pba.Run(pbaParams, project);
+        calcReprojectionError(project);
+        retriangulateAllLandmarks(project);
+        calcReprojectionError(project);
+        savePointsToXYZ("dbg\\preciseBA.xyz", project.landmarks);
+
+        //dbg print optimized camera data
+        {
+            for (const auto& cam : project.cameras) {
+                auto cId = cam.first;               
+                std::cout << "View " << cId << "\n" << cam.second.K << "\n" << cam.second.distCoeffs << "\n\n";
+            }
+        }
+    }     
 }

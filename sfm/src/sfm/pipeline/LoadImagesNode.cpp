@@ -48,6 +48,11 @@ namespace sfm::pipeline
             if (kv.first >= nextId) nextId = kv.first + 1;
         }
 
+        // sort image paths in ascending order << affects reconstruction order
+        {
+            std::sort(imagePaths_.begin(), imagePaths_.end());
+        }
+
         for (const auto& path : imagePaths_)
         {
             std::error_code ec;

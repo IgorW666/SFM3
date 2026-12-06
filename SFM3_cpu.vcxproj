@@ -116,6 +116,7 @@
     <ClCompile Include="sfm\src\sfm\algorithm\FeatureMatcherSIFTOcl.cpp" />
     <ClCompile Include="sfm\src\sfm\algorithm\FeatureMatchesFilterGMS.cpp" />
     <ClCompile Include="sfm\src\sfm\algorithm\ImageMaskerU2Net.cpp" />
+    <ClCompile Include="sfm\src\sfm\algorithm\PreciseBundleAdjustment.cpp" />
     <ClCompile Include="sfm\src\sfm\algorithm\SaliencyThresholdMaker.cpp" />
     <ClCompile Include="sfm\src\sfm\algorithm\SimpleBundleAdjustment.cpp" />
     <ClCompile Include="sfm\src\sfm\algorithm\FeatureExtractor.cpp" />
@@ -147,6 +148,7 @@
     <ClInclude Include="sfm\include\sfm\algorithm\IFeatureMatchesFilter.h" />
     <ClInclude Include="sfm\include\sfm\algorithm\IImageMasker.h" />
     <ClInclude Include="sfm\include\sfm\algorithm\ImageMaskerU2Net.h" />
+    <ClInclude Include="sfm\include\sfm\algorithm\PreciseBundleAdjustment.h" />
     <ClInclude Include="sfm\include\sfm\algorithm\SaliencyThresholdMaker.h" />
     <ClInclude Include="sfm\include\sfm\algorithm\SimpleBundleAdjustment.h" />
     <ClInclude Include="sfm\include\sfm\algorithm\Timer.h" />

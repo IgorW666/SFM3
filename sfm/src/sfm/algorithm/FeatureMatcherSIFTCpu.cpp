@@ -89,7 +89,7 @@ namespace sfm::algorithm
         return matches;
     }    */
     
-    std::vector<cv::DMatch> FeatureMatcherSIFTCpu::Match(
+    /*std::vector<cv::DMatch> FeatureMatcherSIFTCpu::Match(
         const data::FeatureSet& fs1,
         const data::FeatureSet& fs2,
         const data::CameraId cId1,
@@ -152,5 +152,71 @@ namespace sfm::algorithm
         std::cout << "FeatureMatcher found: " << matches.size() << " in nodes: " << cId1 << " -> " << cId2 << "  ";
 
         return matches;
-    } 
+    } */
+
+std::vector<cv::DMatch> FeatureMatcherSIFTCpu::Match(
+    const data::FeatureSet& fs1,
+    const data::FeatureSet& fs2,
+    const data::CameraId cId1,
+    const data::CameraId cId2)
+{
+    Timer t("Feature Matching"); // destructor prints result
+
+    std::vector<cv::DMatch> matches;
+
+    if (fs1.descriptors.empty() || fs2.descriptors.empty())
+        return matches;
+
+    cv::FlannBasedMatcher matcher;
+
+    std::vector<std::vector<cv::DMatch>> knnMatches;
+    matcher.knnMatch(fs1.descriptors, fs2.descriptors, knnMatches, 2);
+
+    // LUT indexed by trainIdx. Stores the best queryIdx and distance.
+    std::vector<int> bestQuery(fs2.descriptors.rows, -1);
+    std::vector<float> bestDistance(fs2.descriptors.rows, std::numeric_limits<float>::infinity());
+
+    const float ratio = params_.LowesRatio;
+
+    for (const auto& matchPair : knnMatches)
+    {
+        if (matchPair.empty())
+            continue;
+
+        const cv::DMatch& best = matchPair[0];
+
+        // Lowe's ratio test
+        if (matchPair.size() >= 2)
+        {
+            if (best.distance >= ratio * matchPair[1].distance)
+                continue;
+        }
+
+        const int trainIdx = best.trainIdx;
+
+        // keep the lowest distance match for each train feature
+        if (best.distance < bestDistance[trainIdx])
+        {
+            bestDistance[trainIdx] = best.distance;
+            bestQuery[trainIdx] = best.queryIdx;
+        }
+    }
+
+    int leftCamId = static_cast<int>(cId1);
+
+    for (int trainIdx = 0; trainIdx < fs2.descriptors.rows; ++trainIdx)
+    {
+        const int queryIdx = bestQuery[trainIdx];
+
+        if (queryIdx < 0)
+            continue;
+
+        matches.push_back(cv::DMatch(queryIdx, trainIdx, leftCamId, bestDistance[trainIdx]));
+    }
+
+    std::cout << "FeatureMatcher found: " << matches.size() << " in nodes: " << cId1 << " -> " << cId2 << "  ";
+
+    return matches;
+}
+
 }

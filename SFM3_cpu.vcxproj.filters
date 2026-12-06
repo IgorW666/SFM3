@@ -143,6 +143,9 @@
     <ClCompile Include="sfm\src\sfm\algorithm\SaliencyThresholdMaker.cpp">
       <Filter>Source Files\algorithm</Filter>
     </ClCompile>
+    <ClCompile Include="sfm\src\sfm\algorithm\PreciseBundleAdjustment.cpp">
+      <Filter>Source Files\algorithm</Filter>
+    </ClCompile>
   </ItemGroup>
   <ItemGroup>
     <QtMoc Include="SFM3.h">
@@ -295,6 +298,9 @@
       <Filter>Header Files\data</Filter>
     </ClInclude>
     <ClInclude Include="sfm\include\sfm\algorithm\SaliencyThresholdMaker.h">
+      <Filter>Header Files\algorithm</Filter>
+    </ClInclude>
+    <ClInclude Include="sfm\include\sfm\algorithm\PreciseBundleAdjustment.h">
       <Filter>Header Files\algorithm</Filter>
     </ClInclude>
   </ItemGroup>
