@@ -533,10 +533,7 @@ void ImagesTab::RefreshImageMaskPreview()
             << imageSize.width() << imageSize.height();
     }
 
-    const QImage scaledMask = maskImage.scaled(
-        imageSize,
-        Qt::IgnoreAspectRatio,
-        Qt::SmoothTransformation);
+    const QImage scaledMask = maskImage.scaled(imageSize, Qt::IgnoreAspectRatio, Qt::SmoothTransformation);
 
     if (scaledMask.size() != originalPixmap.size())
     {

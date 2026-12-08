@@ -157,6 +157,7 @@ namespace sfm::algorithm
         constexpr bool lockK3 = true;
 
         for (const auto& [viewId, view] : project.views) {
+
             if (!view.registered) {
                 continue;
             }
@@ -166,22 +167,16 @@ namespace sfm::algorithm
                     if (!view.registered) {
                         continue;
                     }
-
-                    problem.SetManifold(
-                        ceresCams.at(viewId).data(),
-                        new ceres::SubsetManifold(
-                            15,
-                            std::vector<int>{ 14 }));
+                    // cannot lock a single element of ceres cams so this is required
+                    problem.SetManifold(ceresCams.at(viewId).data(), new ceres::SubsetManifold(15, std::vector<int>{ 14 }));
                 }
             }
 
             const auto& image = project.images.at(view.imageId);
 
-            const double imageCenterX =
-                static_cast<double>(image.width) * 0.5;
+            const double imageCenterX = static_cast<double>(image.width) * 0.5;
 
-            const double imageCenterY =
-                static_cast<double>(image.height) * 0.5;
+            const double imageCenterY = static_cast<double>(image.height) * 0.5;
 
             problem.AddResidualBlock(
                 FocalLengthRegularization::Create(
