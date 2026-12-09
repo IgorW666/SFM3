@@ -711,6 +711,7 @@ namespace sfm::pipeline
                 matches.emplace_back(localBM);
             }
 
+            /*
             for (const auto& view : project.views)
             {
                 if (!view.second.registered) continue;
@@ -741,6 +742,55 @@ namespace sfm::pipeline
                 // at least 5 (PnP). Dont put crap in the vector for no reason
                 if (localBM.second.size() > 4) { 
                     matches.emplace_back(localBM);
+                }
+            }*/
+
+            { // openmp version of above. it probably only makes sense for the flann matcher
+
+                std::vector<sfm::data::FeatureSet> fs1Vec;
+                std::vector<sfm::data::CameraId> cId1Vec;
+                
+                for (const auto& view : project.views)
+                {
+                    if (!view.second.registered) continue;
+
+                    const sfm::data::ViewId registeredFromViewId = view.second.id;
+
+                    if (!project.features.at(registeredFromViewId).keypoints.empty()) {
+                        fs1Vec.push_back(project.features.at(registeredFromViewId));
+                        cId1Vec.push_back(view.second.cameraId);
+                    }
+                }
+
+                auto matchesRaw = matcher_.Match(fs1Vec, toFeats, cId1Vec, toViewId);
+
+                //matches.resize(matchesRaw.size()); // GMS could filter out all matches and I need more then 4
+
+                for (int i = 0; i < matchesRaw.size(); i++) {
+
+                    MatchBatch localBM;
+                    localBM.first = cId1Vec[i];
+                    localBM.second = matchesRaw[i]; // std::move?
+
+                    if (filterGMS) {
+                        sfm::algorithm::FeatureMatchesFilteringParams fmfGMSParams;
+
+                        fmfGMSParams.img1Size = {
+                            project.images.at(cId1Vec[i]).width,
+                            project.images.at(cId1Vec[i]).height
+                        };
+                        fmfGMSParams.img2Size = {
+                            project.images.at(project.views.at(toViewId).cameraId).width,
+                            project.images.at(project.views.at(toViewId).cameraId).height
+                        };
+
+                        sfm::algorithm::FeatureMatchesFilterGMS fmfGMS(fmfGMSParams);
+                        fmfGMS.Filter(localBM.second, fs1Vec[i], toFeats);
+                    }
+
+                    if (localBM.second.size() > 4) {
+                        matches.push_back(localBM); // std::move?
+                    }
                 }
             }
 

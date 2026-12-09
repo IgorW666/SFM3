@@ -551,7 +551,7 @@ void ImagesTab::RefreshImageMaskPreview()
 
         for (int x = 0; x < composite.width(); ++x)
         {
-            if (maskLine[x] > saliency.threshold)
+            /*if (maskLine[x] > saliency.threshold)
             {
                 const QRgb original = imageLine[x];
 
@@ -559,6 +559,19 @@ void ImagesTab::RefreshImageMaskPreview()
                     (qRed(original) + 0) / 2,
                     (qGreen(original) + 255) / 2,
                     qBlue(original) / 2,
+                    255);
+            }*/
+
+            if (maskLine[x] <= saliency.threshold)
+            {
+                const QRgb original = imageLine[x];
+
+                constexpr int darkeningPercent = 10;
+
+                imageLine[x] = qRgba(
+                    qRed(original) * darkeningPercent / 100,
+                    qGreen(original) * darkeningPercent / 100,
+                    qBlue(original) * darkeningPercent / 100,
                     255);
             }
         }

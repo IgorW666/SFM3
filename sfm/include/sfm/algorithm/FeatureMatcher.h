@@ -16,5 +16,6 @@ namespace sfm::algorithm
     public:
         virtual ~FeatureMatcher() = default;
         virtual std::vector<cv::DMatch> Match(const data::FeatureSet& fs1, const data::FeatureSet& fs2, const data::CameraId cId1, const data::CameraId cId2) = 0;
+        virtual std::vector<std::vector<cv::DMatch>> Match(const std::vector<data::FeatureSet>& fs1, const data::FeatureSet& fs2, const std::vector<sfm::data::CameraId> cId1, const sfm::data::CameraId cId2) = 0;
     };
 }
