@@ -24,10 +24,10 @@ namespace sfm::algorithm
     class SiftFeatureExtractor : public FeatureExtractor
     {
     public:
-        explicit SiftFeatureExtractor(FeatureExtractorParams params) : FeatureExtractor(params) {}
-        //explicit SiftFeatureExtractor(SiftFeatureExtractorParams params) : FeatureExtractor(params) {}
+        explicit SiftFeatureExtractor(FeatureExtractorParams params) : FeatureExtractor(params) {}       
 
         data::FeatureSet Extract(const cv::Mat& image, const cv::Mat& mask) override;
+        std::vector<data::FeatureSet> Extract(const std::vector<cv::Mat>& images, const std::vector<cv::Mat>& masks) override;
 
         void setConvertToRootSift(bool val); // dont know how to do it via Params so this will have to do for now
 

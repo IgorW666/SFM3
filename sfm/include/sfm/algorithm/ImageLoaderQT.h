@@ -16,5 +16,6 @@ namespace sfm::algorithm
         virtual ~ImageLoaderQT() = default;
 
         virtual cv::Mat Load(const std::string& imagePath, const ImageLoadingParams& params = {}) override;
+        virtual std::vector<cv::Mat> Load(const std::vector<std::string> imagePaths, const ImageLoadingParams& params = {}) override;
     };
 }

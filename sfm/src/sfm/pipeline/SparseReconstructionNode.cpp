@@ -711,41 +711,7 @@ namespace sfm::pipeline
                 matches.emplace_back(localBM);
             }
 
-            /*
-            for (const auto& view : project.views)
-            {
-                if (!view.second.registered) continue;
-
-                const sfm::data::ViewId registeredFromViewId = view.second.id;
-                const auto& registeredFromFeatures = project.features.at(registeredFromViewId);
-
-                MatchBatch localBM;
-                localBM.first = registeredFromViewId;
-                localBM.second = matcher_.Match(registeredFromFeatures, toFeats, registeredFromViewId, toViewId);
-
-                if (filterGMS) {
-                    sfm::algorithm::FeatureMatchesFilteringParams fmfGMSParams;
-
-                    fmfGMSParams.img1Size = {
-                        project.images.at(project.views.at(registeredFromViewId).cameraId).width,
-                        project.images.at(project.views.at(registeredFromViewId).cameraId).height
-                    };
-                    fmfGMSParams.img2Size = {
-                        project.images.at(project.views.at(toViewId).cameraId).width,
-                        project.images.at(project.views.at(toViewId).cameraId).height
-                    };
-
-                    sfm::algorithm::FeatureMatchesFilterGMS fmfGMS(fmfGMSParams);
-                    fmfGMS.Filter(localBM.second, registeredFromFeatures, toFeats);
-                }
-
-                // at least 5 (PnP). Dont put crap in the vector for no reason
-                if (localBM.second.size() > 4) { 
-                    matches.emplace_back(localBM);
-                }
-            }*/
-
-            { // openmp version of above. it probably only makes sense for the flann matcher
+            { // openmp version. it probably only makes sense for the flann matcher
 
                 std::vector<sfm::data::FeatureSet> fs1Vec;
                 std::vector<sfm::data::CameraId> cId1Vec;

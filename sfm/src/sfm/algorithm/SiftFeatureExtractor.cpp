@@ -298,14 +298,75 @@ namespace sfm::algorithm
             const float invSum = 1.0f / (sum + eps);    
             for (int j = 0; j < descriptors.cols; ++j) desc[j] = std::sqrt(desc[j] * invSum);
         }
-    }
+    }      
 
     data::FeatureSet SiftFeatureExtractor::Extract(const cv::Mat& image, const cv::Mat& mask)
     {
         Timer t("");
+        data::FeatureSet result;
+        cv::Ptr<cv::SIFT> sift;
 
-        data::FeatureSet result;    
-     
+        switch (params_.density) {
+        case FeatureDensity::LO:            
+            sift = cv::SIFT::create(0, 3, 0.08, 14, 2.4, true); // very low
+            break;
+
+        case FeatureDensity::MID:
+            sift = cv::SIFT::create(0, 3, 0.01, 10, 1.6, true); // norm
+            break;
+
+        case FeatureDensity::HI:
+            sift = cv::SIFT::create(0, 3, 0.01, 12, 1.6, true); // high            
+            break;
+
+        case FeatureDensity::DEF:
+            sift = cv::SIFT::create();
+            break;
+
+        default:
+            sift = cv::SIFT::create();
+            break;
+        }
+
+        if (params_.maxFeats > 0) sift->setNFeatures(params_.maxFeats); // << this only takes response into account
+
+        sift->detectAndCompute(
+            image,
+            mask.empty() ? cv::noArray() : mask, // triple check !!!
+            result.keypoints,
+            result.descriptors);
+
+        std::cout << "SiftFeatureExtractor extracted: " << result.keypoints.size() << " features. ";
+
+        if (convertToRootSift_) {
+            convertToRootSIFT(result.descriptors);
+        }
+
+        return result;
+    }
+
+    std::vector<data::FeatureSet> SiftFeatureExtractor::Extract(const std::vector<cv::Mat>& images, const std::vector<cv::Mat>& masks)
+    {
+        // so it turns out detectAndCompute uses mutithreading inside so it makes no sene to parallelize it
+        std::cout << "SiftFeatureExtractor::Extract openMP version not implemented";
+        return std::vector<data::FeatureSet>();
+    }
+
+    void SiftFeatureExtractor::setConvertToRootSift(bool val)
+    {
+        convertToRootSift_ = val;
+    }
+#endif
+
+}
+
+// older version with manual feature limiter (size * response)
+/*data::FeatureSet SiftFeatureExtractor::Extract(const cv::Mat& image, const cv::Mat& mask)
+    {
+        Timer t("");
+
+        data::FeatureSet result;
+
         //cv::Ptr<cv::SIFT> sift = cv::SIFT::create(0, 3, 0.01, 12, 1.6, true); // high
         //cv::Ptr<cv::SIFT> sift = cv::SIFT::create(0, 3, 0.01, 10, 1.6, true); // norm
         //cv::Ptr<cv::SIFT> sift = cv::SIFT::create(0, 3, 0.04, 12, 2.0, true); // low
@@ -332,72 +393,63 @@ namespace sfm::algorithm
             sift = cv::SIFT::create();
             break;
 
-        default :
+        default:
             sift = cv::SIFT::create();
             break;
         }
 
         if (params_.maxFeats > 0) sift->setNFeatures(params_.maxFeats); // << this only takes response into account
-                
+
         sift->detectAndCompute(
             image,
             mask.empty() ? cv::noArray() : mask, // triple check !!!
             result.keypoints,
             result.descriptors);
 
-        std::cout << "SiftFeatureExtractor extracted: " << result.keypoints.size() << " features. ";        
-        
+        std::cout << "SiftFeatureExtractor extracted: " << result.keypoints.size() << " features. ";
+
         // feature limiter: score = size * response, keep top N
-        /*if (params_.maxFeats > 0 && static_cast<int>(result.keypoints.size()) > params_.maxFeats)
-        {
-            // Create index-score pairs
-            std::vector<std::pair<int, float>> indexScores;
-            indexScores.reserve(result.keypoints.size());
-
-            for (size_t i = 0; i < result.keypoints.size(); ++i)
-            {
-                float score = result.keypoints[i].size * result.keypoints[i].response;
-                indexScores.push_back({ static_cast<int>(i), score });
-            }
-
-            // sort by score in descending order
-            std::sort(
-                indexScores.begin(),
-                indexScores.end(),
-                [](const std::pair<int, float>& a, const std::pair<int, float>& b)
-                { return a.second > b.second; });
-
-            std::vector<cv::KeyPoint> filteredKeypoints;
-            filteredKeypoints.reserve(params_.maxFeats);
-
-            cv::Mat filteredDescriptors(params_.maxFeats, result.descriptors.cols, result.descriptors.type());
-
-            for (int i = 0; i < params_.maxFeats; ++i)
-            {
-                int origIdx = indexScores[i].first;
-                filteredKeypoints.push_back(result.keypoints[origIdx]);
-
-                result.descriptors.row(origIdx).copyTo(filteredDescriptors.row(i));
-            }
-
-            result.keypoints = std::move(filteredKeypoints);
-            result.descriptors = std::move(filteredDescriptors);
-
-            std::cout << "Limited to " << params_.maxFeats << " keypoints.  "; // no new line because of the timer
-        }     */ 
-
+        //if (params_.maxFeats > 0 && static_cast<int>(result.keypoints.size()) > params_.maxFeats)
+        //{
+        //    // Create index-score pairs
+        //    std::vector<std::pair<int, float>> indexScores;
+        //    indexScores.reserve(result.keypoints.size());
+        //
+        //    for (size_t i = 0; i < result.keypoints.size(); ++i)
+        //    {
+        //        float score = result.keypoints[i].size * result.keypoints[i].response;
+        //          indexScores.push_back({ static_cast<int>(i), score });
+        //    }
+        //
+        //    // sort by score in descending order
+        //    std::sort(
+        //        indexScores.begin(),
+        //        indexScores.end(),
+        //        [](const std::pair<int, float>& a, const std::pair<int, float>& b)
+        //        { return a.second > b.second; });
+        //
+        //    std::vector<cv::KeyPoint> filteredKeypoints;
+        //    filteredKeypoints.reserve(params_.maxFeats);
+        //
+        //    cv::Mat filteredDescriptors(params_.maxFeats, result.descriptors.cols, result.descriptors.type());
+        //
+        //    for (int i = 0; i < params_.maxFeats; ++i)
+        //    {
+        //        int origIdx = indexScores[i].first;
+        //        filteredKeypoints.push_back(result.keypoints[origIdx]);
+        //
+        //        result.descriptors.row(origIdx).copyTo(filteredDescriptors.row(i));
+        //    }
+        //
+        //    result.keypoints = std::move(filteredKeypoints);
+        //    result.descriptors = std::move(filteredDescriptors);
+        //
+        //    std::cout << "Limited to " << params_.maxFeats << " keypoints.  "; // no new line because of the timer
+        //}
 
         if (convertToRootSift_) {
             convertToRootSIFT(result.descriptors);
         }
 
         return result;
-    }
-
-    void SiftFeatureExtractor::setConvertToRootSift(bool val)
-    {
-        convertToRootSift_ = val;
-    }
-#endif
-
-}
+    }*/

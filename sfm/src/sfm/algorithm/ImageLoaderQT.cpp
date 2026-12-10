@@ -8,6 +8,8 @@
 
 #include <sfm/algorithm/ImageLoaderQT.h>
 
+#include <iostream>
+
 namespace
 {
 
@@ -58,13 +60,14 @@ namespace
         }
         }
     }
-
 }
 
 cv::Mat sfm::algorithm::ImageLoaderQT::Load(
     const std::string& imagePath,
     const ImageLoadingParams& params)
 {
+    QImageReader::setAllocationLimit(0); // disable limit
+
     QImageReader reader(QString::fromStdString(imagePath));
 
     if (params.scaleFactor > 0.0f && params.scaleFactor != 1.0f)
@@ -81,11 +84,15 @@ cv::Mat sfm::algorithm::ImageLoaderQT::Load(
 
     QImage image = reader.read();
 
-    if (image.isNull())
-        return cv::Mat();
+    if (image.isNull()) return cv::Mat();
 
-    if (params.convertToGray)
-        image = image.convertToFormat(QImage::Format_Grayscale8);
+    if (params.convertToGray) image = image.convertToFormat(QImage::Format_Grayscale8);
 
     return QImageToMat(image);
+}
+
+std::vector<cv::Mat> sfm::algorithm::ImageLoaderQT::Load(const std::vector<std::string> imagePaths, const ImageLoadingParams& params)
+{
+    std::cout << "ImageLoaderQT::Load multi version not implemented yet\n";
+    return std::vector<cv::Mat>();
 }

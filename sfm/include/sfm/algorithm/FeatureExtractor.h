@@ -31,6 +31,7 @@ namespace sfm::algorithm
             params_(params) {}
 
         virtual data::FeatureSet Extract(const cv::Mat& image, const cv::Mat& mask) = 0;
+        virtual std::vector<data::FeatureSet> Extract(const std::vector<cv::Mat>& images, const std::vector<cv::Mat>& masks) = 0;
 
     //private: // Na-Uh! if its private it will not be accessible in derived classes
     protected:

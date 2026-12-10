@@ -70,6 +70,8 @@ namespace {
 
         return image.copy();
     }
+
+
 }
 
 ImagesTab::ImagesTab(sfm::app::SfMApplication& app, QWidget* parent) :
@@ -113,8 +115,8 @@ ImagesTab::ImagesTab(sfm::app::SfMApplication& app, QWidget* parent) :
     m_maskThreshSlider->setOrientation(Qt::Horizontal);
     m_maskThreshSlider->setRange(0, 255);
     m_maskThreshSlider->setValue(127);
-    //m_maskThreshSlider->setEnabled(false);
-    //m_maskThreshSlider->setVisible(false);
+    m_maskThreshSlider->setEnabled(false);
+    m_maskThreshSlider->setVisible(false);
 
     m_mainLayout->addLayout(m_contentLayout);
     m_mainLayout->addLayout(m_buttonLayout);
@@ -137,13 +139,9 @@ ImagesTab::ImagesTab(sfm::app::SfMApplication& app, QWidget* parent) :
 
 void ImagesTab::OnImportClicked()
 {
-    const QString defaultDir = QString::fromStdString("D:/DANE/DATASETY");
+    const QString defaultDir = QString::fromStdString("C:\\DATASETY");
 
-    QString dir =
-        QFileDialog::getExistingDirectory(
-            this,
-            "Select Image Directory",
-            defaultDir);
+    QString dir = QFileDialog::getExistingDirectory(this, "Select Image Directory", defaultDir);
 
     if (dir.isEmpty())
     {
@@ -158,7 +156,55 @@ void ImagesTab::OnImportClicked()
 
     // ImportImagesAsync expects std::vector<std::filesystem::path>
     std::vector<std::filesystem::path> paths;
-    paths.push_back(std::filesystem::path(dir.toStdString()));
+
+    try
+    {
+        for (const auto& entry : std::filesystem::directory_iterator(dir.toStdString()))
+        {
+            if (!entry.is_regular_file())
+                continue;
+
+            const auto ext = entry.path().extension().string();
+            const auto lowerExt = [&ext]() {
+                std::string lower = ext;
+                std::transform(lower.begin(), lower.end(), lower.begin(),
+                    [](unsigned char c) { return std::tolower(c); });
+                return lower;
+                }();
+
+            static const std::unordered_set<std::string> imageExtensions{
+                ".jpg", ".jpeg", ".png", ".bmp", ".tiff", ".tif",
+                ".JPG", ".JPEG", ".PNG", ".BMP"
+            };
+
+            if (imageExtensions.count(lowerExt) > 0)
+            {
+                paths.push_back(entry.path());
+            }
+        }
+    }
+    catch (const std::exception& e)
+    {
+        m_progressBar->setVisible(false);
+        m_importButton->setEnabled(true);
+        m_maskButton->setEnabled(true);
+        m_removeButton->setEnabled(true);
+
+        std::cerr << "Error reading directory: " << e.what() << '\n';
+        return;
+    }
+
+    if (paths.empty())
+    {
+        m_progressBar->setVisible(false);
+        m_importButton->setEnabled(true);
+        m_maskButton->setEnabled(true);
+        m_removeButton->setEnabled(true);
+
+        std::cerr << "No image files found in directory\n";
+        return;
+    }
+
     m_application.ImportImagesAsync(paths);
 }
 
@@ -193,139 +239,12 @@ void ImagesTab::OnImportFailed(const QString& operationName, const QString& erro
     std::cerr << "Import failed: " << error.toStdString() << '\n';
 }
 
-/*void ImagesTab::OnImageSelectionChanged()
+void ImagesTab::OnSliderValueChanged()
 {
-    const int row = m_imageList->currentRow();
 
-    if (row < 0 || row >= static_cast<int>(m_imageIdsInDisplayOrder.size()))
-    {
-        m_previewLabel->setText("Image Preview");
-        m_previewLabel->setPixmap(QPixmap());
-        return;
-    }
 
-    const auto imageId = m_imageIdsInDisplayOrder[row];
-    const auto& project = m_application.Project();
 
-    const auto it = project.images.find(imageId);
-    if (it == project.images.end())
-    {
-        m_previewLabel->setText("Image not found");
-        m_previewLabel->setPixmap(QPixmap());
-        return;
-    }
-
-    const QString imagePath = QString::fromStdString(it->second.path);
-
-    QPixmap pixmap(imagePath);
-
-    if (pixmap.isNull())
-    {
-        m_previewLabel->setText("Failed to load image");
-        m_previewLabel->setPixmap(QPixmap());
-        return;
-    }
-
-    if (project.saliencyImages.find(imageId) != project.saliencyImages.end()) { // check if present
-        if (!project.saliencyImages.at(imageId).saliency.empty()) {
-            // expose gui to openCV image processing operations?
-            RefreshImageMaskPreview();
-        }
-    }
-
-    m_previewLabel->setPixmap(
-        pixmap.scaled(
-            m_previewLabel->size(),
-            Qt::KeepAspectRatio,
-            Qt::SmoothTransformation));
-}*/
-
-/*void ImagesTab::RefreshImageMaskPreview()
-{
-    // for currently displayed image
-    // call this after slider changed and right after masking finished
-    // if no image is chosen display tha first image
-
-    const int row = m_imageList->currentRow();
-
-    if (row < 0 || row >= static_cast<int>(m_imageIdsInDisplayOrder.size())) {
-        m_previewLabel->setText("Image Preview");
-        m_previewLabel->setPixmap(QPixmap());
-        return;
-    }
-
-    const auto imageId = m_imageIdsInDisplayOrder[row];
-    const auto& project = m_application.Project();
-
-    // Get original image
-    const auto imgIt = project.images.find(imageId);
-    if (imgIt == project.images.end()) {
-        m_previewLabel->setText("Image not found");
-        return;
-    }
-
-    const QString imagePath = QString::fromStdString(imgIt->second.path);
-    QPixmap originalPixmap(imagePath);
-
-    if (originalPixmap.isNull()) {
-        m_previewLabel->setText("Failed to load image");
-        return;
-    }
-
-    // Get saliency mask if available
-    const auto saliencyIt = project.saliencyImages.find(imageId);
-    if (saliencyIt == project.saliencyImages.end() || saliencyIt->second.saliency.empty()) {
-        // No mask, show original image
-        m_previewLabel->setPixmap(
-            originalPixmap.scaled(
-                m_previewLabel->size(),
-                Qt::KeepAspectRatio,
-                Qt::SmoothTransformation));
-        return;
-    }
-
-    // Convert mask to QImage and overlay on original
-    const auto& saliency = saliencyIt->second;
-    QImage maskImage = MatToQImage(saliency.saliency);
-
-    if (maskImage.isNull()) {
-        m_previewLabel->setPixmap(
-            originalPixmap.scaled(
-                m_previewLabel->size(),
-                Qt::KeepAspectRatio,
-                Qt::SmoothTransformation));
-        return;
-    }
-
-    // Create overlay: convert mask to semi-transparent red overlay
-    QImage overlay(maskImage.width(), maskImage.height(), QImage::Format_ARGB32);
-    overlay.fill(Qt::transparent);
-
-    for (int y = 0; y < maskImage.height(); ++y) {
-        for (int x = 0; x < maskImage.width(); ++x) {
-            uchar maskValue = maskImage.pixelColor(x, y).red(); // grayscale
-
-            // Apply threshold and colorize
-            if (maskValue > saliency.threshold) {
-                overlay.setPixelColor(x, y, QColor(0, 255, 0, 150)); // Green with transparency
-            }
-        }
-    }
-
-    // composite original + overlay
-    QImage composite = originalPixmap.toImage().convertToFormat(QImage::Format_ARGB32);
-    QPainter painter(&composite);
-    painter.drawImage(0, 0, overlay);
-    painter.end();
-
-    // Scale and display
-    m_previewLabel->setPixmap(
-        QPixmap::fromImage(composite).scaled(
-            m_previewLabel->size(),
-            Qt::KeepAspectRatio,
-            Qt::SmoothTransformation));
-
-}*/
+}
 
 void ImagesTab::OnImageSelectionChanged()
 {
@@ -349,14 +268,14 @@ void ImagesTab::OnImageSelectionChanged()
         return;
     }
 
-    // Check if mask exists and display accordingly
+    // check if mask exists and display accordingly
     const auto saliencyIt = project.saliencyImages.find(imageId);
     if (saliencyIt != project.saliencyImages.end() && !saliencyIt->second.saliency.empty()) {
         RefreshImageMaskPreview();
         return;
     }
 
-    // No mask, show original image
+    // no mask, show original image
     const QString imagePath = QString::fromStdString(it->second.path);
     QPixmap pixmap(imagePath);
 
@@ -373,100 +292,6 @@ void ImagesTab::OnImageSelectionChanged()
             Qt::KeepAspectRatio,
             Qt::SmoothTransformation));
 }
-
-/*void ImagesTab::RefreshImageMaskPreview()
-{
-    // for currently displayed image
-    // call this after slider changed and right after masking finished
-    // if no image is chosen display tha first image
-
-    const int row = m_imageList->currentRow();
-
-    if (row < 0 || row >= static_cast<int>(m_imageIdsInDisplayOrder.size())) {
-        m_previewLabel->setText("Image Preview");
-        m_previewLabel->setPixmap(QPixmap());
-        return;
-    }
-
-    const auto imageId = m_imageIdsInDisplayOrder[row];
-    const auto& project = m_application.Project();
-
-    // Get original image
-    const auto imgIt = project.images.find(imageId);
-    if (imgIt == project.images.end()) {
-        m_previewLabel->setText("Image not found");
-        return;
-    }
-
-    const QString imagePath = QString::fromStdString(imgIt->second.path);
-    QPixmap originalPixmap(imagePath);
-
-    if (originalPixmap.isNull()) {
-        m_previewLabel->setText("Failed to load image");
-        return;
-    }
-
-    // Get saliency mask if available
-    const auto saliencyIt = project.saliencyImages.find(imageId);
-    if (saliencyIt == project.saliencyImages.end() || saliencyIt->second.saliency.empty()) {
-        // No mask, show original image
-        m_previewLabel->setPixmap(
-            originalPixmap.scaled(
-                m_previewLabel->size(),
-                Qt::KeepAspectRatio,
-                Qt::SmoothTransformation));
-        return;
-    }
-
-    // Convert mask to QImage
-    const auto& saliency = saliencyIt->second;
-    QImage maskImage = MatToQImage(saliency.saliency);
-
-    if (maskImage.isNull()) {
-        m_previewLabel->setPixmap(
-            originalPixmap.scaled(
-                m_previewLabel->size(),
-                Qt::KeepAspectRatio,
-                Qt::SmoothTransformation));
-        return;
-    }
-
-    // Scale both to match original image size
-    QImage scaledMask = maskImage.scaled(originalPixmap.width(), originalPixmap.height(),
-        Qt::IgnoreAspectRatio, Qt::SmoothTransformation);
-
-    // Create overlay at display size using faster method
-    QImage composite = originalPixmap.toImage().convertToFormat(QImage::Format_ARGB32);
-
-    // Apply mask overlay using direct pixel access (faster than pixelColor loop)
-    for (int y = 0; y < scaledMask.height(); ++y) {
-        QRgb* compositeLine = reinterpret_cast<QRgb*>(composite.scanLine(y));
-        const QRgb* maskLine = reinterpret_cast<const QRgb*>(scaledMask.scanLine(y));
-
-        for (int x = 0; x < scaledMask.width(); ++x) {
-            uchar maskValue = qGray(maskLine[x]); // Extract grayscale value
-
-            // Apply threshold and blend green overlay
-            if (maskValue > saliency.threshold) {
-                // Blend with green: 50% original, 50% green
-                QRgb orig = compositeLine[x];
-                compositeLine[x] = qRgba(
-                    qRed(orig) / 2,
-                    qGreen(orig) / 2 + 128,
-                    qBlue(orig) / 2,
-                    255
-                );
-            }
-        }
-    }
-
-    // Scale and display
-    m_previewLabel->setPixmap(
-        QPixmap::fromImage(composite).scaled(
-            m_previewLabel->size(),
-            Qt::KeepAspectRatio,
-            Qt::SmoothTransformation));
-}*/
 
 void ImagesTab::RefreshImageMaskPreview()
 {
@@ -485,7 +310,7 @@ void ImagesTab::RefreshImageMaskPreview()
     const auto imageId = m_imageIdsInDisplayOrder[row];
     const auto& project = m_application.Project();
 
-    // Get original image
+    // get original image
     const auto imgIt = project.images.find(imageId);
     if (imgIt == project.images.end()) {
         m_previewLabel->setText("Image not found");
@@ -500,10 +325,10 @@ void ImagesTab::RefreshImageMaskPreview()
         return;
     }
 
-    // Get saliency mask if available
+    // get saliency mask if available
     const auto saliencyIt = project.saliencyImages.find(imageId);
     if (saliencyIt == project.saliencyImages.end() || saliencyIt->second.saliency.empty()) {
-        // No mask, show original image
+        // no mask, show original image
         m_previewLabel->setPixmap(
             originalPixmap.scaled(
                 m_previewLabel->size(),
@@ -551,6 +376,7 @@ void ImagesTab::RefreshImageMaskPreview()
 
         for (int x = 0; x < composite.width(); ++x)
         {
+            // show overlay in the non-masked region (green)
             /*if (maskLine[x] > saliency.threshold)
             {
                 const QRgb original = imageLine[x];
@@ -562,6 +388,7 @@ void ImagesTab::RefreshImageMaskPreview()
                     255);
             }*/
 
+            // show overlay in the masked region (black-ish)
             if (maskLine[x] <= saliency.threshold)
             {
                 const QRgb original = imageLine[x];
@@ -590,9 +417,7 @@ void ImagesTab::OnRemoveClicked()
 }
 
 void ImagesTab::OnMaskClicked()
-{
-    //std::cout << "Mask button clicked. Functionality not implemented yet." << std::endl;
-
+{    
     if (m_application.Project().images.empty()) {
         std::cout << "No images to mask. Import images first\n";
         return;
@@ -618,6 +443,8 @@ void ImagesTab::OnMaskFinished(const QString& operationName)
     m_importButton->setEnabled(true);
     m_maskButton->setEnabled(true);
     m_removeButton->setEnabled(true);
+    m_maskThreshSlider->setEnabled(true);
+    m_maskThreshSlider->setVisible(true);
 
     // show first image preview with mask
     // ...

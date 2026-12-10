@@ -71,9 +71,6 @@
     <ClCompile Include="sfm\src\sfm\app\SfmApp.cpp">
       <Filter>Source Files\app</Filter>
     </ClCompile>
-    <ClCompile Include="sfm\src\sfm\algorithm\FeatureExtractor.cpp">
-      <Filter>Source Files\algorithm</Filter>
-    </ClCompile>
     <ClCompile Include="sfm\src\sfm\algorithm\ImageLoaderCV.cpp">
       <Filter>Source Files\algorithm</Filter>
     </ClCompile>

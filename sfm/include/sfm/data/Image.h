@@ -14,5 +14,8 @@ namespace sfm::data
 
         int width{};
         int height{};
+
+        // cv::Mat miniature ?
+        // bool featuresExtracted = false ?
     };
 }

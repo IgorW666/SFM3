@@ -50,6 +50,12 @@ void SparseReconstructionTab::onReconstructButtonClicked()
     m_sparseReconstructionButton->setEnabled(false);
     m_matchTypeComboBox->setEnabled(false);
 
+    // test for emergency feature extraction
+    if (m_application.Project().features.empty()) {
+        // this should fetch params from FeaturesTab
+        m_application.ExtractFeaturesAsync(3); // 3 = DEF
+    }
+
     m_application.SparseReconstructionAsync();
 }
 

@@ -38,6 +38,8 @@ private slots:
     void OnImportFinished(const QString& operationName);
     void OnImportFailed(const QString& operationName, const QString& error);
 
+    void OnSliderValueChanged();
+
 private:
     void RefreshImageList();
     std::vector<std::filesystem::path> CollectImages(const QList<QUrl>& urls);

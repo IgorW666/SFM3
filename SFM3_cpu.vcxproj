@@ -119,7 +119,6 @@
     <ClCompile Include="sfm\src\sfm\algorithm\PreciseBundleAdjustment.cpp" />
     <ClCompile Include="sfm\src\sfm\algorithm\SaliencyThresholdMaker.cpp" />
     <ClCompile Include="sfm\src\sfm\algorithm\SimpleBundleAdjustment.cpp" />
-    <ClCompile Include="sfm\src\sfm\algorithm\FeatureExtractor.cpp" />
     <ClCompile Include="sfm\src\sfm\algorithm\FeatureMatcherSIFTCpu.cpp" />
     <ClCompile Include="sfm\src\sfm\algorithm\ImageLoaderCV.cpp" />
     <ClCompile Include="sfm\src\sfm\algorithm\ImageLoaderQT.cpp" />
