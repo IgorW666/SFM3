@@ -26,34 +26,6 @@
 #include <iostream>
 
 namespace {
-    
-    /*QImage MatToQImage(const cv::Mat& mat) {
-        if (mat.empty()) {
-            return QImage();
-        }
-
-        // for greyscale
-        if (mat.channels() == 1) {
-            if (mat.type() == CV_8U) {
-                // Create QImage from grayscale CV_8U data
-                QImage img(mat.data, mat.cols, mat.rows, mat.step, QImage::Format_Grayscale8);
-                return img.copy(); // copy to ensure data ownership
-            }
-        }
-
-        // for other formats, convert to RGB if needed
-        cv::Mat displayMat;
-        if (mat.type() == CV_8U) {
-            displayMat = mat;
-        }
-        else {
-            mat.convertTo(displayMat, CV_8U);
-        }
-
-        return QImage(displayMat.data, displayMat.cols, displayMat.rows,
-            displayMat.step, QImage::Format_Grayscale8).copy();
-    }*/
-
     QImage MatToQImage(const cv::Mat& mat)
     {
         if (mat.empty() || mat.type() != CV_8UC1)
@@ -69,9 +41,7 @@ namespace {
             QImage::Format_Grayscale8);
 
         return image.copy();
-    }
-
-
+    }    
 }
 
 ImagesTab::ImagesTab(sfm::app::SfMApplication& app, QWidget* parent) :
@@ -127,12 +97,13 @@ ImagesTab::ImagesTab(sfm::app::SfMApplication& app, QWidget* parent) :
     connect(m_maskButton, &QPushButton::clicked, this, &ImagesTab::OnMaskClicked);
     connect(m_removeButton, &QPushButton::clicked, this, &ImagesTab::OnRemoveClicked);
     connect(m_imageList, &QListWidget::currentRowChanged, this, &ImagesTab::OnImageSelectionChanged);
+    connect(m_maskThreshSlider, &QSlider::valueChanged, this, &ImagesTab::OnSliderValueChanged);
 
     connect(&m_application, &sfm::app::SfMApplication::OperationFinished, this, &ImagesTab::OnImportFinished);
     connect(&m_application, &sfm::app::SfMApplication::OperationFailed, this, &ImagesTab::OnImportFailed);
 
     connect(&m_application, &sfm::app::SfMApplication::OperationFinished, this, &ImagesTab::OnMaskFinished);
-    connect(&m_application, &sfm::app::SfMApplication::OperationFailed, this, &ImagesTab::OnMaskFailed);
+    connect(&m_application, &sfm::app::SfMApplication::OperationFailed, this, &ImagesTab::OnMaskFailed);    
 
     setAcceptDrops(true);
 }
@@ -241,9 +212,17 @@ void ImagesTab::OnImportFailed(const QString& operationName, const QString& erro
 
 void ImagesTab::OnSliderValueChanged()
 {
+    int currentSliderVal = m_maskThreshSlider->value();
 
+    //auto& saliencyImgs = m_application.Project().saliencyImages;
 
+    for (auto& si : m_application.Project().saliencyImages) {
+        si.second.threshold = currentSliderVal;
+    }
 
+    RefreshImageMaskPreview();
+
+    bool wait = 1;
 }
 
 void ImagesTab::OnImageSelectionChanged()
@@ -375,19 +354,7 @@ void ImagesTab::RefreshImageMaskPreview()
         const uchar* maskLine = scaledMask.constScanLine(y);
 
         for (int x = 0; x < composite.width(); ++x)
-        {
-            // show overlay in the non-masked region (green)
-            /*if (maskLine[x] > saliency.threshold)
-            {
-                const QRgb original = imageLine[x];
-
-                imageLine[x] = qRgba(
-                    (qRed(original) + 0) / 2,
-                    (qGreen(original) + 255) / 2,
-                    qBlue(original) / 2,
-                    255);
-            }*/
-
+        {            
             // show overlay in the masked region (black-ish)
             if (maskLine[x] <= saliency.threshold)
             {

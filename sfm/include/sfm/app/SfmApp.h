@@ -33,7 +33,7 @@ namespace sfm::app {
         void GenerateImageMasksAsync(int method);
 
     public: // the rest
-        const sfm::project::Project& Project() const;
+        /*const*/ sfm::project::Project& Project() /*const*/;
 
     signals:
         void OperationFinished(const QString& operationName);

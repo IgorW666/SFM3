@@ -81,7 +81,7 @@ namespace sfm::app {
         }
     }
 
-    const sfm::project::Project& SfMApplication::Project() const
+    /*const*/ sfm::project::Project& SfMApplication::Project() /*const*/
     {
         //return m_context.Project();    // NO !!!
         return m_project; // return the owned Project directly
