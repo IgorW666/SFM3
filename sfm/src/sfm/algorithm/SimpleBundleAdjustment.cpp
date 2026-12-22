@@ -191,10 +191,11 @@ double SimpleBundleAdjustment::Run(const BundleAdjustmentParams& params, sfm::pr
 
 	// this sometimes throws a ceres error (add param block before locking it) on some datasets.
 	// should investigate as this was supposed to be a simple thing 
+	// Temple dataset on DEF setting
 	for (const auto& view : project.views) {
 		if (!view.second.registered) continue;
 		if (view.second.pose.locked) {
-			problem.SetParameterBlockConstant(ceresCams.at(view.second.cameraId).data());
+			//problem.SetParameterBlockConstant(ceresCams.at(view.second.cameraId).data());
 		}
 	}
 

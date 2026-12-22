@@ -1,5 +1,3 @@
-//#include "stdafx.h"
-
 #include <sfm/pipeline/FeatureExtractionNode.h>
 #include <sfm/pipeline/PipelineContext.h>
 #include <sfm/project/Project.h>
@@ -8,7 +6,6 @@
 #include <sfm/algorithm/SaliencyThresholdMaker.h>
 
 #include <iostream>
-
 
 namespace sfm::pipeline
 {

@@ -24,6 +24,29 @@ namespace sfm::pipeline
     {
     }
 
+    static void undistortKeypoints(sfm::project::Project& proj) {
+
+        for (auto& [imgId, imgFeats] : proj.features) {
+
+            std::vector<cv::Point2f> points(imgFeats.keypoints.size());
+
+            for (int i = 0; i < imgFeats.keypoints.size(); i++) {
+                points[i] = imgFeats.keypoints[i].pt;
+            }
+
+            cv::undistortImagePoints(
+                points, // imgFeats.keypoints,
+                points, // imgFeats.keypoints,
+                proj.cameras.at(imgId).K,
+                proj.cameras.at(imgId).distCoeffs);
+
+            for (int i = 0; i < imgFeats.keypoints.size(); i++) {
+                imgFeats.keypoints[i].pt = points[i];
+            }
+
+        }
+    }
+
     static cv::Mat buildCameraMatrixFromFocalRatio(double imgW, double imgH, double ratio) {  // const, const, const
         cv::Mat K = cv::Mat::eye(3, 3, CV_64FC1);
         double biggerSide = std::max(imgH, imgW);
@@ -700,9 +723,9 @@ namespace sfm::pipeline
                         project.images.at(project.views.at(fromViewId).cameraId).width,
                         project.images.at(project.views.at(fromViewId).cameraId).height
                     };
-                  fmfGMSParams.img2Size = { 
-                        project.images.at(project.views.at(toViewId).cameraId).width,
-                       project.images.at(project.views.at(toViewId).cameraId).height
+                    fmfGMSParams.img2Size = {
+                          project.images.at(project.views.at(toViewId).cameraId).width,
+                         project.images.at(project.views.at(toViewId).cameraId).height
                     };
 
                     sfm::algorithm::FeatureMatchesFilterGMS fmfGMS(fmfGMSParams);
@@ -838,7 +861,14 @@ namespace sfm::pipeline
         calcReprojectionError(project);
         savePointsToXYZ("dbg\\preciseBA.xyz", project.landmarks);
 
+        // 2nd save with undistorted kps
+        undistortKeypoints(project);
+        retriangulateAllLandmarks(project);
+        calcReprojectionError(project);
+        savePointsToXYZ("dbg\\preciseBA_undistorted.xyz", project.landmarks);
+
         //dbg print optimized camera data
+        if (0)
         {
             for (const auto& cam : project.cameras) {
                 auto cId = cam.first;               

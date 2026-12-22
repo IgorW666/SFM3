@@ -2,7 +2,6 @@
 
 #include <sfm/data/Landmark.h>
 #include <sfm/project/Project.h>
-
 #include <Eigen/Core>
 
 namespace sfm::algorithm
