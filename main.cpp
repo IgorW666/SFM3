@@ -19,8 +19,8 @@ int main(int argc, char* argv[])
     // the rest of this workaround is in the project properties (environment>debuggin)
     // for future-me: if you change computers just don't install qt plugin for opencv
     // use opencv 4.14 + QT 6.8.3 + stand-alone vtk install
-    QCoreApplication::addLibraryPath("C:/dev/vcpkg/installed/x64-windows/debug/Qt6/plugins");    
-    QCoreApplication::addLibraryPath("C:/dev/vcpkg/installed/x64-windows/Qt6/plugins");    
+    // QCoreApplication::addLibraryPath("C:/dev/vcpkg/installed/x64-windows/debug/Qt6/plugins");    
+    // QCoreApplication::addLibraryPath("C:/dev/vcpkg/installed/x64-windows/Qt6/plugins");    
 
     QApplication app(argc, argv);
     SFM3 window; // thats weird
